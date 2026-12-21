@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1e1b4b"/>
+  <g>
+    <!-- "A" facetado: dois planos de luz divididos no eixo vertical -->
+    <polygon points="200,46 118,350 186,350 200,160" fill="#818cf8"/>
+    <polygon points="200,46 200,160 214,350 282,350" fill="#4f46e5"/>
+
+    <!-- facet dourada no apice: a ponta pega luz, como nas criaturas -->
+    <polygon points="200,46 226,142 200,142" fill="#fbbf24"/>
+
+    <!-- vao interno recortado em angulo -->
+    <polygon points="200,126 160,262 240,262" fill="#1e1b4b"/>
+
+    <!-- travessa: encaixada no vao, nao apoiada embaixo dele -->
+    <polygon points="168,222 232,222 243,268 157,268" fill="#a5b4fc"/>
+    <polygon points="168,222 232,222 236,244 164,244" fill="#6366f1"/>
+  </g>
+</svg>

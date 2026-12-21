@@ -1,25 +1,36 @@
 /**
  * Gera src/components/criaturas.tsx a partir de scripts/criaturas/*.svg.
  *
- * Emite duas coisas:
+ * Emite:
  *
- *  1. `SimbolosCriaturas` - cada criatura uma unica vez dentro de <symbol>.
- *     O campo do login instancia ~66 criaturas; repetir o SVG inteiro em cada
- *     uma colocaria ~2000 <polygon> no DOM. Com <use> sao 4 definicoes e 66
- *     referencias leves.
+ *  1. Componentes soltos (`Dragao`, `Marca`, ...) para uso pontual: cabecalho,
+ *     estado vazio, selo de secao.
  *
- *  2. `CAMPO_LOGIN` - as posicoes, em tres camadas de profundidade. Gerado com
- *     PRNG de semente fixa e gravado como array literal: o app nao sorteia
- *     nada em runtime, entao servidor e cliente renderizam igual e a
- *     composicao nao muda sozinha entre deploys.
+ *  2. `SimbolosCriaturas` - as mesmas criaturas dentro de <symbol>. O campo do
+ *     login instancia ~72 delas; repetir o SVG inteiro colocaria mais de 2000
+ *     <polygon> no DOM. Com <use> sao 4 definicoes e 72 referencias leves.
+ *
+ *  3. `CAMPO_LOGIN` - posicoes em tres camadas de profundidade, geradas com
+ *     PRNG de semente fixa e gravadas como array literal. Nada e sorteado em
+ *     runtime: servidor e cliente precisam renderizar o mesmo arranjo.
+ *
+ * O corpo de cada SVG e extraido para uma constante e reaproveitado pelos dois
+ * formatos, para o modulo nao carregar o mesmo desenho duas vezes.
  *
  * Rode `npm run criaturas` depois de editar um .svg ou mexer na densidade.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
 const CRIATURAS = ["dragao", "fenix", "minotauro", "kraken"];
+const TODOS = [...CRIATURAS, "marca"];
 
-// ---------------------------------------------------------------- simbolos
+const NOME_COMPONENTE = {
+  dragao: "Dragao",
+  fenix: "Fenix",
+  minotauro: "Minotauro",
+  kraken: "Kraken",
+  marca: "Marca",
+};
 
 function corpoDe(nome) {
   return readFileSync(`scripts/criaturas/${nome}.svg`, "utf8")
@@ -33,8 +44,6 @@ function corpoDe(nome) {
     .replace(/\n\s*\n/g, "\n")
     .trim();
 }
-
-// ---------------------------------------------------------------- posicoes
 
 /** PRNG deterministico: mesma semente, mesmo arranjo, sempre. */
 function mulberry32(semente) {
@@ -53,9 +62,9 @@ const arredonda = (n, casas = 2) => Number(n.toFixed(casas));
 const sorteia = (lista) => lista[Math.floor(rnd() * lista.length)];
 
 /**
- * Distribui em grade com deslocamento aleatorio dentro da celula. Grade pura
- * fica mecanica; posicao puramente aleatoria deixa buraco e amontoado. A
- * grade garante cobertura, o deslocamento quebra o padrao.
+ * Distribui em grade com deslocamento dentro da celula. Grade pura fica
+ * mecanica; posicao puramente aleatoria deixa buraco e amontoado. A grade
+ * garante cobertura, o deslocamento quebra o padrao.
  */
 function emGrade({ colunas, linhas, tamanho, opacidade, giro, folga = 0 }) {
   const pecas = [];
@@ -79,67 +88,57 @@ function emGrade({ colunas, linhas, tamanho, opacidade, giro, folga = 0 }) {
 }
 
 const CAMPO = [
-  // vulto grande: textura, atras de tudo
-  ...emGrade({
-    colunas: 4,
-    linhas: 3,
-    tamanho: [22, 32],
-    opacidade: [0.17, 0.25],
-    giro: [-18, 18],
-    folga: 8,
-  }),
-  // camada media: e o que de fato preenche a tela
-  ...emGrade({
-    colunas: 8,
-    linhas: 6,
-    tamanho: [7.5, 12.5],
-    opacidade: [0.46, 0.74],
-    giro: [-22, 22],
-    folga: 4,
-  }),
-  // frente: poucas pecas nitidas, onde o olho pousa
-  ...emGrade({
-    colunas: 4,
-    linhas: 3,
-    tamanho: [4.5, 7],
-    opacidade: [0.9, 1],
-    giro: [-14, 14],
-  }),
+  ...emGrade({ colunas: 4, linhas: 3, tamanho: [22, 32], opacidade: [0.17, 0.25], giro: [-18, 18], folga: 8 }),
+  ...emGrade({ colunas: 8, linhas: 6, tamanho: [7.5, 12.5], opacidade: [0.46, 0.74], giro: [-22, 22], folga: 4 }),
+  ...emGrade({ colunas: 4, linhas: 3, tamanho: [4.5, 7], opacidade: [0.9, 1], giro: [-14, 14] }),
 ];
 
 // ---------------------------------------------------------------- saida
 
-const simbolos = CRIATURAS.map((nome) => {
-  const corpo = corpoDe(nome)
+const indenta = (texto, espacos) =>
+  texto
     .split("\n")
-    .map((l) => `        ${l}`)
+    .map((l) => " ".repeat(espacos) + l)
     .join("\n");
-  return `      <symbol id="cr-${nome}" viewBox="0 0 400 400">\n${corpo}\n      </symbol>`;
-}).join("\n");
 
-const linhasCampo = CAMPO.map(
-  (p) => `  { id: "${p.id}", x: ${p.x}, y: ${p.y}, t: ${p.t}, g: ${p.g}, o: ${p.o} },`,
+const corpos = TODOS.map(
+  (nome) => `const CORPO_${nome.toUpperCase()} = (\n${indenta(corpoDe(nome), 2)}\n);`,
+).join("\n\n");
+
+const componentes = TODOS.map(
+  (nome) => `export function ${NOME_COMPONENTE[nome]}(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_${nome.toUpperCase()}}
+    </svg>
+  );
+}`,
+).join("\n\n");
+
+const simbolos = CRIATURAS.map(
+  (nome) => `        <symbol id="cr-${nome}" viewBox="0 0 400 400">
+          {CORPO_${nome.toUpperCase()}}
+        </symbol>`,
 ).join("\n");
 
 const saida = `// GERADO POR scripts/gerar-criaturas.mjs - NAO EDITE A MAO.
 // Edite scripts/criaturas/*.svg e rode \`npm run criaturas\`.
+import type { SVGProps } from "react";
 
-/** Uma instancia no campo: id, posicao x/y, tamanho t, giro g e opacidade o. */
-export type PecaCampo = {
-  id: IdCriatura;
-  x: number;
-  y: number;
-  t: number;
-  g: number;
-  o: number;
-};
+${corpos}
+
+${componentes}
 
 export const IDS_CRIATURAS = ${JSON.stringify(CRIATURAS)} as const;
 
 export type IdCriatura = (typeof IDS_CRIATURAS)[number];
 
+export const CRIATURAS = {
+${CRIATURAS.map((n) => `  ${n}: ${NOME_COMPONENTE[n]},`).join("\n")}
+} as const;
+
 /**
- * Definicoes das criaturas. Renderize UMA vez na pagina; as instancias
+ * Definicoes para o campo do login. Renderize UMA vez na pagina; as instancias
  * referenciam por <use href="#cr-nome">.
  */
 export function SimbolosCriaturas() {
@@ -152,8 +151,18 @@ ${simbolos}
   );
 }
 
+/** Uma instancia no campo: id, posicao x/y, tamanho t, giro g e opacidade o. */
+export type PecaCampo = {
+  id: IdCriatura;
+  x: number;
+  y: number;
+  t: number;
+  g: number;
+  o: number;
+};
+
 export const CAMPO_LOGIN: PecaCampo[] = [
-${linhasCampo}
+${CAMPO.map((p) => `  { id: "${p.id}", x: ${p.x}, y: ${p.y}, t: ${p.t}, g: ${p.g}, o: ${p.o} },`).join("\n")}
 ];
 `;
 
@@ -164,5 +173,5 @@ writeFileSync("src/components/criaturas.tsx", saida);
 writeFileSync("scripts/criaturas/campo.json", JSON.stringify(CAMPO, null, 1));
 
 console.log(
-  `src/components/criaturas.tsx: ${CRIATURAS.length} simbolos, ${CAMPO.length} instancias no campo`,
+  `src/components/criaturas.tsx: ${TODOS.length} componentes, ${CRIATURAS.length} simbolos, ${CAMPO.length} instancias`,
 );

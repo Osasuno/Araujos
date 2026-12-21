@@ -1,6 +1,7 @@
 import type { Papel } from "@/generated/prisma/enums";
 import { exigirLogin } from "@/lib/auth";
 import { Nav, type ItemNav } from "@/components/nav";
+import { Marca } from "@/components/criaturas";
 import { sair } from "../login/actions";
 
 /** Cada item declara quem enxerga. Entregador so ve a propria rota. */
@@ -39,18 +40,24 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="flex items-center justify-between px-3 py-3 sm:px-6">
-          <div className="flex items-baseline gap-3">
-            <span className="font-semibold">Estamparia Araujos</span>
-            <span className="hidden text-xs text-slate-500 sm:inline">
-              {usuario.nome} · {ROTULO_PAPEL[usuario.papel]}
-            </span>
+      <header className="sticky top-0 z-20 bg-[#1e1b4b]">
+        <div className="flex items-center justify-between gap-3 px-3 pt-3 pb-1 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Marca className="h-8 w-8 shrink-0" aria-hidden />
+            <div className="min-w-0">
+              <p className="truncate font-semibold tracking-tight text-white">
+                Araujos
+              </p>
+              <p className="truncate text-[11px] text-indigo-300">
+                {usuario.nome} · {ROTULO_PAPEL[usuario.papel]}
+              </p>
+            </div>
           </div>
+
           <form action={sair}>
             <button
               type="submit"
-              className="rounded-lg px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-100"
+              className="rounded-lg px-3 py-1.5 text-sm text-indigo-200 transition hover:bg-white/10 hover:text-white"
             >
               Sair
             </button>

@@ -94,6 +94,40 @@ const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
       }),
   },
   {
+    tela: "kanban: quadro livre",
+    executar: () =>
+      prisma.tarefa.findMany({
+        orderBy: [{ posicaoKanban: "asc" }, { criadoEm: "desc" }],
+        select: {
+          id: true,
+          titulo: true,
+          descricao: true,
+          coluna: true,
+          prioridade: true,
+          prazo: true,
+          responsavelId: true,
+          responsavel: { select: { nome: true } },
+        },
+      }),
+  },
+  {
+    tela: "kanban: posicao no backlog",
+    executar: () =>
+      prisma.tarefa.aggregate({
+        where: { coluna: "BACKLOG" },
+        _min: { posicaoKanban: true },
+      }),
+  },
+  {
+    tela: "equipe: pessoas ativas",
+    executar: () =>
+      prisma.usuario.findMany({
+        where: { ativo: true },
+        orderBy: { nome: "asc" },
+        select: { id: true, nome: true },
+      }),
+  },
+  {
     tela: "pedidos: lista",
     executar: () =>
       prisma.pedido.findMany({

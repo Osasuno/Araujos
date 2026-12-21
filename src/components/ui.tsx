@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CRIATURAS, type IdCriatura } from "@/components/criaturas";
 
 export function Titulo({
   children,
@@ -113,11 +114,24 @@ export function Botao({
   );
 }
 
-export function Vazio({ children }: { children: ReactNode }) {
+/**
+ * Estado vazio com uma das criaturas em marca d'agua. A criatura e escolhida
+ * por prop, nao sorteada: sorteio em render quebraria a hidratacao.
+ */
+export function Vazio({
+  children,
+  criatura = "dragao",
+}: {
+  children: ReactNode;
+  criatura?: IdCriatura;
+}) {
+  const Criatura = CRIATURAS[criatura];
+
   return (
-    <p className="rounded-xl bg-white px-4 py-10 text-center text-sm text-slate-500 ring-1 ring-slate-200">
-      {children}
-    </p>
+    <div className="flex flex-col items-center gap-3 rounded-xl bg-white px-4 py-12 ring-1 ring-slate-200">
+      <Criatura className="h-20 w-20 opacity-15" aria-hidden />
+      <p className="max-w-sm text-center text-sm text-slate-500">{children}</p>
+    </div>
   );
 }
 

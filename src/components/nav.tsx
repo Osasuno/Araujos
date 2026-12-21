@@ -9,12 +9,10 @@ export function Nav({ itens }: { itens: ItemNav[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="rolagem-suave flex gap-1 overflow-x-auto px-3 pb-2 sm:px-6">
+    <nav className="rolagem-suave flex gap-1 overflow-x-auto px-3 pb-2.5 sm:px-6">
       {itens.map((item) => {
         const ativo =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname.startsWith(item.href);
+          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
         return (
           <Link
@@ -23,8 +21,8 @@ export function Nav({ itens }: { itens: ItemNav[] }) {
             aria-current={ativo ? "page" : undefined}
             className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
               ativo
-                ? "bg-marca-50 text-marca-700"
-                : "text-slate-600 hover:bg-slate-100"
+                ? "bg-white text-marca-700 shadow-sm"
+                : "text-indigo-200 hover:bg-white/10 hover:text-white"
             }`}
           >
             {item.rotulo}

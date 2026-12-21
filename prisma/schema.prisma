@@ -83,6 +83,24 @@ enum PosicaoEstampa {
   PERSONALIZADA
 }
 
+/// Colunas do quadro livre. Separado de EtapaProducao de proposito: producao
+/// e alimentada por pedido e tem etapa fisica (prensa, conferencia); o quadro
+/// livre e organizacao da equipe e muda sem tocar no fluxo da oficina.
+enum ColunaTarefa {
+  BACKLOG
+  A_FAZER
+  FAZENDO
+  TRAVADA
+  FEITA
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
 enum TipoInsumo {
   FILME_DTF
   PO_ADESIVO
@@ -147,6 +165,8 @@ model Usuario {
   entregas          Entrega[]         @relation("Entregador")
   artesCriadas      Arte[]            @relation("CriadorArte")
   movimentos        MovimentoInsumo[] @relation("CriadorMovimento")
+  tarefasAtribuidas Tarefa[]          @relation("ResponsavelTarefa")
+  tarefasCriadas    Tarefa[]          @relation("CriadorTarefa")
 
   @@map("usuario")
 }
@@ -322,6 +342,35 @@ model OrdemProducao {
   @@index([etapa, posicaoKanban])
   @@index([pedidoId])
   @@map("ordem_producao")
+}
+
+// ============================================================
+// QUADRO LIVRE
+// ============================================================
+
+/// Card criado a mao pela equipe: ideia, compra, conserto, combinado com
+/// fornecedor. Nao tem vinculo com pedido nem com ordem de producao.
+model Tarefa {
+  id            String       @id @default(uuid()) @db.Uuid
+  titulo        String
+  descricao     String?
+  coluna        ColunaTarefa @default(BACKLOG)
+  /// ordenacao dentro da coluna
+  posicaoKanban Int          @default(0)
+  prioridade    Prioridade   @default(MEDIA)
+  prazo         DateTime?
+  responsavelId String?      @db.Uuid
+  criadoPorId   String?      @db.Uuid
+  concluidaEm   DateTime?
+  criadoEm      DateTime     @default(now())
+  editadoEm     DateTime     @updatedAt
+
+  responsavel Usuario? @relation("ResponsavelTarefa", fields: [responsavelId], references: [id], onDelete: SetNull)
+  criadoPor   Usuario? @relation("CriadorTarefa", fields: [criadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([coluna, posicaoKanban])
+  @@index([responsavelId])
+  @@map("tarefa")
 }
 
 // ============================================================

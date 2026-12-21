@@ -1,5 +1,210 @@
 // GERADO POR scripts/gerar-criaturas.mjs - NAO EDITE A MAO.
 // Edite scripts/criaturas/*.svg e rode `npm run criaturas`.
+import type { SVGProps } from "react";
+
+const CORPO_DRAGAO = (
+  <g>
+      <polygon points="112,194 156,268 120,364" fill="#4338ca"/>
+      <polygon points="112,194 120,364 64,308" fill="#312e81"/>
+      <polygon points="64,308 120,364 94,376" fill="#3730a3"/>
+      <polygon points="106,204 98,238 56,212" fill="#818cf8"/>
+      <polygon points="96,246 86,280 44,254" fill="#6366f1"/>
+      <polygon points="84,288 74,318 32,296" fill="#818cf8"/>
+      <polygon points="72,326 66,350 30,338" fill="#6366f1"/>
+      <polygon points="132,164 84,106 34,50 100,84 168,116" fill="#4f46e5"/>
+      <polygon points="132,164 100,84 168,116" fill="#3730a3"/>
+      <polygon points="114,201 72,165 30,130 82,145 136,159" fill="#6366f1"/>
+      <polygon points="114,201 82,145 136,159" fill="#4338ca"/>
+      <polygon points="126,158 176,128 220,160" fill="#6366f1"/>
+      <polygon points="126,158 220,160 198,186" fill="#4f46e5"/>
+      <polygon points="126,158 198,186 112,194" fill="#3730a3"/>
+      <polygon points="220,160 302,176 350,198" fill="#6366f1"/>
+      <polygon points="220,160 350,198 332,208" fill="#a5b4fc"/>
+      <polygon points="220,160 332,208 228,198" fill="#4f46e5"/>
+      <polygon points="318,192 334,196 322,202" fill="#1e1b4b"/>
+      <polygon points="194,168 240,160 232,190" fill="#818cf8"/>
+      <polygon points="228,198 332,208 302,238 224,228" fill="#120d30"/>
+      <polygon points="250,200 260,200 254,216" fill="#eef2ff"/>
+      <polygon points="278,203 288,204 282,220" fill="#eef2ff"/>
+      <polygon points="306,207 316,208 310,222" fill="#eef2ff"/>
+      <polygon points="264,232 274,233 268,218" fill="#c7d2fe"/>
+      <polygon points="292,237 302,238 296,223" fill="#c7d2fe"/>
+      <polygon points="224,228 302,238 340,244" fill="#4f46e5"/>
+      <polygon points="224,228 340,244 304,260" fill="#3730a3"/>
+      <polygon points="224,228 304,260 214,252" fill="#4338ca"/>
+      <polygon points="214,252 254,256 228,278" fill="#312e81"/>
+      <polygon points="198,176 236,182 204,202" fill="#120d30"/>
+      <polygon points="204,181 229,186 207,197" fill="#fbbf24"/>
+      <polygon points="214,184 223,188 213,194" fill="#120d30"/>
+      <polygon points="112,194 198,186 214,252" fill="#4338ca"/>
+      <polygon points="112,194 214,252 156,268" fill="#3730a3"/>
+    </g>
+);
+
+const CORPO_FENIX = (
+  <g>
+      <polygon points="192,282 206,282 196,392 176,352" fill="#b45309"/>
+      <polygon points="200,284 216,286 246,380 216,356" fill="#d97706"/>
+      <polygon points="186,284 198,284 152,374 158,334" fill="#92400e"/>
+      <polygon points="190,206 120,118 54,62 108,150" fill="#f59e0b"/>
+      <polygon points="190,206 108,150 44,118 96,180" fill="#d97706"/>
+      <polygon points="190,206 96,180 34,176 110,214" fill="#b45309"/>
+      <polygon points="190,206 120,118 146,186" fill="#fbbf24"/>
+      <polygon points="222,206 292,112 358,58 304,148" fill="#fbbf24"/>
+      <polygon points="222,206 304,148 368,116 316,180" fill="#f59e0b"/>
+      <polygon points="222,206 316,180 376,178 300,214" fill="#d97706"/>
+      <polygon points="222,206 292,112 266,184" fill="#fcd34d"/>
+      <polygon points="206,156 232,214 206,292 182,214" fill="#f59e0b"/>
+      <polygon points="206,156 232,214 206,292" fill="#d97706"/>
+      <polygon points="206,200 224,232 206,268 192,232" fill="#fbbf24"/>
+      <polygon points="200,160 216,158 224,124 206,130" fill="#fbbf24"/>
+      <polygon points="206,130 224,124 234,142 212,146" fill="#fcd34d"/>
+      <polygon points="212,124 222,96 230,122" fill="#f59e0b"/>
+      <polygon points="222,120 238,100 236,124" fill="#fbbf24"/>
+      <polygon points="232,132 268,140 230,146" fill="#fb923c"/>
+      <polygon points="216,130 228,133 218,139" fill="#1e1b4b"/>
+    </g>
+);
+
+const CORPO_MINOTAURO = (
+  <g>
+      <polygon points="118,152 60,138 18,86 64,106 124,124" fill="#0d9488"/>
+      <polygon points="118,152 64,106 124,124" fill="#115e59"/>
+      <polygon points="282,152 340,138 382,86 336,106 276,124" fill="#14b8a6"/>
+      <polygon points="282,152 336,106 276,124" fill="#0f766e"/>
+      <polygon points="124,126 200,104 276,126" fill="#14b8a6"/>
+      <polygon points="124,126 276,126 200,172" fill="#0d9488"/>
+      <polygon points="124,126 200,172 132,212" fill="#0f766e"/>
+      <polygon points="276,126 268,212 200,172" fill="#115e59"/>
+      <polygon points="126,162 78,180 124,196" fill="#0d9488"/>
+      <polygon points="274,162 322,180 276,196" fill="#14b8a6"/>
+      <polygon points="140,178 182,186 142,204" fill="#042f2e"/>
+      <polygon points="260,178 218,186 258,204" fill="#042f2e"/>
+      <polygon points="148,186 174,190 150,198" fill="#fbbf24"/>
+      <polygon points="252,186 226,190 250,198" fill="#fbbf24"/>
+      <polygon points="158,188 168,191 159,195" fill="#042f2e"/>
+      <polygon points="242,188 232,191 241,195" fill="#042f2e"/>
+      <polygon points="200,172 182,186 200,214 218,186" fill="#2dd4bf"/>
+      <polygon points="132,212 268,212 252,276 148,276" fill="#0d9488"/>
+      <polygon points="148,276 252,276 200,300" fill="#0f766e"/>
+      <polygon points="160,222 240,222 232,262 168,262" fill="#2dd4bf"/>
+      <polygon points="178,236 196,240 178,250" fill="#042f2e"/>
+      <polygon points="222,236 204,240 222,250" fill="#042f2e"/>
+      <polygon points="176,266 224,266 200,282" fill="#042f2e"/>
+      <polygon points="186,290 214,290 210,300 190,300" fill="#fbbf24"/>
+      <polygon points="190,300 210,300 206,312 194,312" fill="#f59e0b"/>
+    </g>
+);
+
+const CORPO_KRAKEN = (
+  <g>
+      <polygon points="160,250 120,300 150,330 96,356 112,312 138,288 150,252" fill="#7e22ce"/>
+      <polygon points="178,262 164,320 196,348 170,384 160,330 162,274" fill="#9333ea"/>
+      <polygon points="222,262 238,320 206,348 232,384 242,330 240,274" fill="#a855f7"/>
+      <polygon points="240,250 280,300 250,330 304,356 288,312 262,288 250,252" fill="#7e22ce"/>
+      <polygon points="140,238 76,256 60,300 24,286 60,240 112,222" fill="#6b21a8"/>
+      <polygon points="260,238 324,256 340,300 376,286 340,240 288,222" fill="#9333ea"/>
+      <polygon points="200,36 246,154 200,180 154,154" fill="#a855f7"/>
+      <polygon points="200,36 246,154 200,180" fill="#9333ea"/>
+      <polygon points="154,154 246,154 200,180" fill="#7e22ce"/>
+      <polygon points="152,160 248,160 262,224 138,224" fill="#9333ea"/>
+      <polygon points="138,224 262,224 200,258" fill="#7e22ce"/>
+      <polygon points="156,178 196,186 160,206" fill="#2e1065"/>
+      <polygon points="244,178 204,186 240,206" fill="#2e1065"/>
+      <polygon points="163,184 189,189 165,200" fill="#fbbf24"/>
+      <polygon points="237,184 211,189 235,200" fill="#fbbf24"/>
+      <polygon points="172,187 182,190 173,195" fill="#2e1065"/>
+      <polygon points="228,187 218,190 227,195" fill="#2e1065"/>
+      <polygon points="188,232 212,232 200,250" fill="#2e1065"/>
+    </g>
+);
+
+const CORPO_MARCA = (
+  <g>
+      <polygon points="200,46 118,350 186,350 200,160" fill="#818cf8"/>
+      <polygon points="200,46 200,160 214,350 282,350" fill="#4f46e5"/>
+      <polygon points="200,46 226,142 200,142" fill="#fbbf24"/>
+      <polygon points="200,126 160,262 240,262" fill="#1e1b4b"/>
+      <polygon points="168,222 232,222 243,268 157,268" fill="#a5b4fc"/>
+      <polygon points="168,222 232,222 236,244 164,244" fill="#6366f1"/>
+    </g>
+);
+
+export function Dragao(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_DRAGAO}
+    </svg>
+  );
+}
+
+export function Fenix(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_FENIX}
+    </svg>
+  );
+}
+
+export function Minotauro(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_MINOTAURO}
+    </svg>
+  );
+}
+
+export function Kraken(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_KRAKEN}
+    </svg>
+  );
+}
+
+export function Marca(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 400 400" {...props}>
+      {CORPO_MARCA}
+    </svg>
+  );
+}
+
+export const IDS_CRIATURAS = ["dragao","fenix","minotauro","kraken"] as const;
+
+export type IdCriatura = (typeof IDS_CRIATURAS)[number];
+
+export const CRIATURAS = {
+  dragao: Dragao,
+  fenix: Fenix,
+  minotauro: Minotauro,
+  kraken: Kraken,
+} as const;
+
+/**
+ * Definicoes para o campo do login. Renderize UMA vez na pagina; as instancias
+ * referenciam por <use href="#cr-nome">.
+ */
+export function SimbolosCriaturas() {
+  return (
+    <svg width="0" height="0" aria-hidden className="absolute">
+      <defs>
+        <symbol id="cr-dragao" viewBox="0 0 400 400">
+          {CORPO_DRAGAO}
+        </symbol>
+        <symbol id="cr-fenix" viewBox="0 0 400 400">
+          {CORPO_FENIX}
+        </symbol>
+        <symbol id="cr-minotauro" viewBox="0 0 400 400">
+          {CORPO_MINOTAURO}
+        </symbol>
+        <symbol id="cr-kraken" viewBox="0 0 400 400">
+          {CORPO_KRAKEN}
+        </symbol>
+      </defs>
+    </svg>
+  );
+}
 
 /** Uma instancia no campo: id, posicao x/y, tamanho t, giro g e opacidade o. */
 export type PecaCampo = {
@@ -10,136 +215,6 @@ export type PecaCampo = {
   g: number;
   o: number;
 };
-
-export const IDS_CRIATURAS = ["dragao","fenix","minotauro","kraken"] as const;
-
-export type IdCriatura = (typeof IDS_CRIATURAS)[number];
-
-/**
- * Definicoes das criaturas. Renderize UMA vez na pagina; as instancias
- * referenciam por <use href="#cr-nome">.
- */
-export function SimbolosCriaturas() {
-  return (
-    <svg width="0" height="0" aria-hidden className="absolute">
-      <defs>
-      <symbol id="cr-dragao" viewBox="0 0 400 400">
-        <g>
-            <polygon points="112,194 156,268 120,364" fill="#4338ca"/>
-            <polygon points="112,194 120,364 64,308" fill="#312e81"/>
-            <polygon points="64,308 120,364 94,376" fill="#3730a3"/>
-            <polygon points="106,204 98,238 56,212" fill="#818cf8"/>
-            <polygon points="96,246 86,280 44,254" fill="#6366f1"/>
-            <polygon points="84,288 74,318 32,296" fill="#818cf8"/>
-            <polygon points="72,326 66,350 30,338" fill="#6366f1"/>
-            <polygon points="132,164 84,106 34,50 100,84 168,116" fill="#4f46e5"/>
-            <polygon points="132,164 100,84 168,116" fill="#3730a3"/>
-            <polygon points="114,201 72,165 30,130 82,145 136,159" fill="#6366f1"/>
-            <polygon points="114,201 82,145 136,159" fill="#4338ca"/>
-            <polygon points="126,158 176,128 220,160" fill="#6366f1"/>
-            <polygon points="126,158 220,160 198,186" fill="#4f46e5"/>
-            <polygon points="126,158 198,186 112,194" fill="#3730a3"/>
-            <polygon points="220,160 302,176 350,198" fill="#6366f1"/>
-            <polygon points="220,160 350,198 332,208" fill="#a5b4fc"/>
-            <polygon points="220,160 332,208 228,198" fill="#4f46e5"/>
-            <polygon points="318,192 334,196 322,202" fill="#1e1b4b"/>
-            <polygon points="194,168 240,160 232,190" fill="#818cf8"/>
-            <polygon points="228,198 332,208 302,238 224,228" fill="#120d30"/>
-            <polygon points="250,200 260,200 254,216" fill="#eef2ff"/>
-            <polygon points="278,203 288,204 282,220" fill="#eef2ff"/>
-            <polygon points="306,207 316,208 310,222" fill="#eef2ff"/>
-            <polygon points="264,232 274,233 268,218" fill="#c7d2fe"/>
-            <polygon points="292,237 302,238 296,223" fill="#c7d2fe"/>
-            <polygon points="224,228 302,238 340,244" fill="#4f46e5"/>
-            <polygon points="224,228 340,244 304,260" fill="#3730a3"/>
-            <polygon points="224,228 304,260 214,252" fill="#4338ca"/>
-            <polygon points="214,252 254,256 228,278" fill="#312e81"/>
-            <polygon points="198,176 236,182 204,202" fill="#120d30"/>
-            <polygon points="204,181 229,186 207,197" fill="#fbbf24"/>
-            <polygon points="214,184 223,188 213,194" fill="#120d30"/>
-            <polygon points="112,194 198,186 214,252" fill="#4338ca"/>
-            <polygon points="112,194 214,252 156,268" fill="#3730a3"/>
-          </g>
-      </symbol>
-      <symbol id="cr-fenix" viewBox="0 0 400 400">
-        <g>
-            <polygon points="192,282 206,282 196,392 176,352" fill="#b45309"/>
-            <polygon points="200,284 216,286 246,380 216,356" fill="#d97706"/>
-            <polygon points="186,284 198,284 152,374 158,334" fill="#92400e"/>
-            <polygon points="190,206 120,118 54,62 108,150" fill="#f59e0b"/>
-            <polygon points="190,206 108,150 44,118 96,180" fill="#d97706"/>
-            <polygon points="190,206 96,180 34,176 110,214" fill="#b45309"/>
-            <polygon points="190,206 120,118 146,186" fill="#fbbf24"/>
-            <polygon points="222,206 292,112 358,58 304,148" fill="#fbbf24"/>
-            <polygon points="222,206 304,148 368,116 316,180" fill="#f59e0b"/>
-            <polygon points="222,206 316,180 376,178 300,214" fill="#d97706"/>
-            <polygon points="222,206 292,112 266,184" fill="#fcd34d"/>
-            <polygon points="206,156 232,214 206,292 182,214" fill="#f59e0b"/>
-            <polygon points="206,156 232,214 206,292" fill="#d97706"/>
-            <polygon points="206,200 224,232 206,268 192,232" fill="#fbbf24"/>
-            <polygon points="200,160 216,158 224,124 206,130" fill="#fbbf24"/>
-            <polygon points="206,130 224,124 234,142 212,146" fill="#fcd34d"/>
-            <polygon points="212,124 222,96 230,122" fill="#f59e0b"/>
-            <polygon points="222,120 238,100 236,124" fill="#fbbf24"/>
-            <polygon points="232,132 268,140 230,146" fill="#fb923c"/>
-            <polygon points="216,130 228,133 218,139" fill="#1e1b4b"/>
-          </g>
-      </symbol>
-      <symbol id="cr-minotauro" viewBox="0 0 400 400">
-        <g>
-            <polygon points="118,152 60,138 18,86 64,106 124,124" fill="#0d9488"/>
-            <polygon points="118,152 64,106 124,124" fill="#115e59"/>
-            <polygon points="282,152 340,138 382,86 336,106 276,124" fill="#14b8a6"/>
-            <polygon points="282,152 336,106 276,124" fill="#0f766e"/>
-            <polygon points="124,126 200,104 276,126" fill="#14b8a6"/>
-            <polygon points="124,126 276,126 200,172" fill="#0d9488"/>
-            <polygon points="124,126 200,172 132,212" fill="#0f766e"/>
-            <polygon points="276,126 268,212 200,172" fill="#115e59"/>
-            <polygon points="126,162 78,180 124,196" fill="#0d9488"/>
-            <polygon points="274,162 322,180 276,196" fill="#14b8a6"/>
-            <polygon points="140,178 182,186 142,204" fill="#042f2e"/>
-            <polygon points="260,178 218,186 258,204" fill="#042f2e"/>
-            <polygon points="148,186 174,190 150,198" fill="#fbbf24"/>
-            <polygon points="252,186 226,190 250,198" fill="#fbbf24"/>
-            <polygon points="158,188 168,191 159,195" fill="#042f2e"/>
-            <polygon points="242,188 232,191 241,195" fill="#042f2e"/>
-            <polygon points="200,172 182,186 200,214 218,186" fill="#2dd4bf"/>
-            <polygon points="132,212 268,212 252,276 148,276" fill="#0d9488"/>
-            <polygon points="148,276 252,276 200,300" fill="#0f766e"/>
-            <polygon points="160,222 240,222 232,262 168,262" fill="#2dd4bf"/>
-            <polygon points="178,236 196,240 178,250" fill="#042f2e"/>
-            <polygon points="222,236 204,240 222,250" fill="#042f2e"/>
-            <polygon points="176,266 224,266 200,282" fill="#042f2e"/>
-            <polygon points="186,290 214,290 210,300 190,300" fill="#fbbf24"/>
-            <polygon points="190,300 210,300 206,312 194,312" fill="#f59e0b"/>
-          </g>
-      </symbol>
-      <symbol id="cr-kraken" viewBox="0 0 400 400">
-        <g>
-            <polygon points="160,250 120,300 150,330 96,356 112,312 138,288 150,252" fill="#7e22ce"/>
-            <polygon points="178,262 164,320 196,348 170,384 160,330 162,274" fill="#9333ea"/>
-            <polygon points="222,262 238,320 206,348 232,384 242,330 240,274" fill="#a855f7"/>
-            <polygon points="240,250 280,300 250,330 304,356 288,312 262,288 250,252" fill="#7e22ce"/>
-            <polygon points="140,238 76,256 60,300 24,286 60,240 112,222" fill="#6b21a8"/>
-            <polygon points="260,238 324,256 340,300 376,286 340,240 288,222" fill="#9333ea"/>
-            <polygon points="200,36 246,154 200,180 154,154" fill="#a855f7"/>
-            <polygon points="200,36 246,154 200,180" fill="#9333ea"/>
-            <polygon points="154,154 246,154 200,180" fill="#7e22ce"/>
-            <polygon points="152,160 248,160 262,224 138,224" fill="#9333ea"/>
-            <polygon points="138,224 262,224 200,258" fill="#7e22ce"/>
-            <polygon points="156,178 196,186 160,206" fill="#2e1065"/>
-            <polygon points="244,178 204,186 240,206" fill="#2e1065"/>
-            <polygon points="163,184 189,189 165,200" fill="#fbbf24"/>
-            <polygon points="237,184 211,189 235,200" fill="#fbbf24"/>
-            <polygon points="172,187 182,190 173,195" fill="#2e1065"/>
-            <polygon points="228,187 218,190 227,195" fill="#2e1065"/>
-            <polygon points="188,232 212,232 200,250" fill="#2e1065"/>
-          </g>
-      </symbol>
-      </defs>
-    </svg>
-  );
-}
 
 export const CAMPO_LOGIN: PecaCampo[] = [
   { id: "minotauro", x: -19.42, y: -17.87, t: 28.26, g: -2.8, o: 0.208 },
