@@ -25,9 +25,14 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL }),
 });
 
+import { contem } from "../src/lib/busca";
+
 const hoje = new Date();
 hoje.setHours(0, 0, 0, 0);
 const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+
+/** Termo qualquer: o objetivo e a consulta rodar, nao achar resultado. */
+const TERMO = "camiseta";
 
 const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
   {
@@ -293,6 +298,77 @@ const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
   {
     tela: "custos: configuracao",
     executar: () => prisma.configuracaoCusto.findUnique({ where: { id: 1 } }),
+  },
+  // Os where de busca usam OR com mode "insensitive" em campos anulaveis.
+  // Nem build nem typecheck pegam erro de coluna ou de relacao aqui.
+  {
+    tela: "busca: pedidos",
+    executar: () =>
+      prisma.pedido.findMany({
+        where: {
+          OR: [
+            { cliente: { nome: contem(TERMO) } },
+            { observacoes: contem(TERMO) },
+            { numero: 1 },
+          ],
+        },
+        select: { numero: true },
+      }),
+  },
+  {
+    tela: "busca: clientes",
+    executar: () =>
+      prisma.cliente.findMany({
+        where: {
+          OR: [
+            { nome: contem(TERMO) },
+            { telefone: contem(TERMO) },
+            { documento: contem(TERMO) },
+            { cidade: contem(TERMO) },
+            { email: contem(TERMO) },
+          ],
+        },
+        select: { id: true },
+      }),
+  },
+  {
+    tela: "busca: pecas",
+    executar: () =>
+      prisma.blank.findMany({
+        where: {
+          OR: [
+            { modelo: contem(TERMO) },
+            { cor: contem(TERMO) },
+            { tamanho: contem(TERMO) },
+            { composicao: contem(TERMO) },
+            { fornecedor: contem(TERMO) },
+          ],
+        },
+        select: { id: true },
+      }),
+  },
+  {
+    tela: "busca: insumos",
+    executar: () =>
+      prisma.insumo.findMany({
+        where: { OR: [{ nome: contem(TERMO) }, { fornecedor: contem(TERMO) }] },
+        select: { id: true },
+      }),
+  },
+  {
+    tela: "busca: artes",
+    executar: () =>
+      prisma.arte.findMany({
+        where: {
+          status: { not: "ARQUIVADA" },
+          OR: [
+            { nome: contem(TERMO) },
+            { arquivoNome: contem(TERMO) },
+            { cliente: { nome: contem(TERMO) } },
+          ],
+        },
+        select: { id: true },
+      }),
   },
   // As telas de detalhe usam findUnique por id. Aqui usamos findFirst com o
   // MESMO include/select: o que importa e exercitar os joins e os nomes de

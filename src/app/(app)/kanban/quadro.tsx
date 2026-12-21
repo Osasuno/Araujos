@@ -424,6 +424,7 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
   const [arrastando, setArrastando] = useState<CardOP | null>(null);
   const [detalhe, setDetalhe] = useState<CardOP | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState("");
 
   const [otimista, aplicarOtimista] = useOptimistic(
     cards,
@@ -467,6 +468,26 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
     });
   }
 
+  // Filtro em memoria, nao na URL: os cards ja vieram todos e o quadro precisa
+  // continuar arrastavel enquanto filtra. Ir ao servidor a cada tecla
+  // recarregaria o DndContext no meio do arraste.
+  const termo = filtro.trim().toLowerCase();
+  const visiveis = termo
+    ? otimista.filter((c) =>
+        [
+          String(c.numero),
+          c.cliente,
+          c.responsavel ?? "",
+          ...c.itens.flatMap((i) => [i.arteNome, i.produto]),
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(termo),
+      )
+    : otimista;
+
+  const escondidos = otimista.length - visiveis.length;
+
   return (
     <>
       {erro ? (
@@ -477,6 +498,27 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
           {erro}
         </p>
       ) : null}
+
+      <div className="flex flex-wrap items-center gap-2 pb-3">
+        <div className="relative w-full sm:max-w-xs">
+          <label htmlFor="filtro-producao" className="sr-only">
+            Filtrar cards da producao
+          </label>
+          <input
+            id="filtro-producao"
+            type="search"
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value)}
+            placeholder="Numero, cliente, arte ou peca"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-marca-500 focus:ring-2 focus:ring-marca-100"
+          />
+        </div>
+        {escondidos > 0 ? (
+          <span className="text-xs text-slate-500">
+            {escondidos} card(s) fora do filtro
+          </span>
+        ) : null}
+      </div>
 
       <DndContext
         sensors={sensores}
@@ -491,7 +533,7 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
               etapa={col.etapa}
               rotulo={col.rotulo}
               dica={col.dica}
-              cards={otimista.filter((c) => c.etapa === col.etapa)}
+              cards={visiveis.filter((c) => c.etapa === col.etapa)}
               aoExpandir={setDetalhe}
             />
           ))}

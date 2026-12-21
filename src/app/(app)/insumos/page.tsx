@@ -2,7 +2,9 @@ import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, paraNumero } from "@/lib/dominio";
+import { contem, termoDe } from "@/lib/busca";
 import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
+import { Busca } from "@/components/busca";
 import { FormularioInsumo } from "./formulario";
 import { alternarAtivoInsumo, registrarEntrada } from "./actions";
 
@@ -15,10 +17,17 @@ const ROTULO_TIPO: Record<string, string> = {
   OUTRO: "Outro",
 };
 
-export default async function InsumosPage() {
+export default async function InsumosPage({
+  searchParams,
+}: PageProps<"/insumos">) {
   await exigirPapel("DONO", "ESTAMPADOR");
 
+  const termo = termoDe((await searchParams).q);
+
   const insumos = await prisma.insumo.findMany({
+    where: termo
+      ? { OR: [{ nome: contem(termo) }, { fornecedor: contem(termo) }] }
+      : {},
     orderBy: [{ ativo: "desc" }, { tipo: "asc" }, { nome: "asc" }],
   });
 
@@ -34,13 +43,17 @@ export default async function InsumosPage() {
 
       <FormularioInsumo />
 
+      <Busca placeholder="Nome ou fornecedor" rotulo="Buscar insumo" />
+
       {baixos.length > 0 ? (
         <Alerta tom="aviso">Repor: {baixos.map((i) => i.nome).join(", ")}.</Alerta>
       ) : null}
 
       {insumos.length === 0 ? (
         <Vazio criatura="kraken">
-          Nenhum insumo cadastrado. Use o botao acima para criar o primeiro.
+          {termo
+            ? `Nenhum insumo encontrado para "${termo}".`
+            : "Nenhum insumo cadastrado. Use o botao acima para criar o primeiro."}
         </Vazio>
       ) : (
         <Tabela

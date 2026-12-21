@@ -1,8 +1,11 @@
 import Link from "next/link";
+import type { Prisma } from "@/generated/prisma/client";
 import { exigirLogin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, margemEfetivaPct, paraNumero } from "@/lib/dominio";
+import { contem, filtroDe, termoDe } from "@/lib/busca";
 import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
+import { Busca, FiltroSelecao } from "@/components/busca";
 
 const TOM_STATUS: Record<string, string> = {
   ORCAMENTO: "bg-slate-100 text-slate-600",
@@ -22,23 +25,51 @@ const ROTULO_STATUS: Record<string, string> = {
   CANCELADO: "Cancelado",
 };
 
-export default async function PedidosPage({ searchParams }: PageProps<"/pedidos">) {
+const STATUS = [
+  "ORCAMENTO",
+  "CONFIRMADO",
+  "EM_PRODUCAO",
+  "PRONTO",
+  "ENTREGUE",
+  "CANCELADO",
+] as const;
+
+export default async function PedidosPage({
+  searchParams,
+}: PageProps<"/pedidos">) {
   await exigirLogin();
   const params = await searchParams;
+
+  const termo = termoDe(params.q);
+  const status = filtroDe(params.status, STATUS);
   const filtro = typeof params.filtro === "string" ? params.filtro : null;
   const novo = typeof params.novo === "string" ? params.novo : null;
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
 
+  const where: Prisma.PedidoWhereInput = {};
+
+  if (filtro === "atrasados") {
+    where.prazoEntrega = { lt: hoje };
+    where.status = { in: ["CONFIRMADO", "EM_PRODUCAO", "PRONTO"] };
+  } else if (status) {
+    where.status = status;
+  }
+
+  if (termo) {
+    // Termo numerico tambem procura pelo numero do pedido, que e como o
+    // cliente se refere a ele no WhatsApp.
+    const numero = Number(termo.replace(/\D/g, ""));
+    where.OR = [
+      { cliente: { nome: contem(termo) } },
+      { observacoes: contem(termo) },
+      ...(Number.isFinite(numero) && numero > 0 ? [{ numero }] : []),
+    ];
+  }
+
   const pedidos = await prisma.pedido.findMany({
-    where:
-      filtro === "atrasados"
-        ? {
-            prazoEntrega: { lt: hoje },
-            status: { in: ["CONFIRMADO", "EM_PRODUCAO", "PRONTO"] },
-          }
-        : {},
+    where,
     orderBy: { numero: "desc" },
     take: 100,
     select: {
@@ -53,6 +84,8 @@ export default async function PedidosPage({ searchParams }: PageProps<"/pedidos"
       itens: { select: { quantidade: true } },
     },
   });
+
+  const filtrando = Boolean(termo || status || filtro);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -70,21 +103,40 @@ export default async function PedidosPage({ searchParams }: PageProps<"/pedidos"
         Pedidos
       </Titulo>
 
-      {novo ? <Alerta tom="ok">Pedido #{novo} criado e enviado para a producao.</Alerta> : null}
+      {novo ? (
+        <Alerta tom="ok">
+          Pedido #{novo} criado e enviado para a producao.
+        </Alerta>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Busca placeholder="Numero, cliente ou observacao" rotulo="Buscar pedido" />
+        <FiltroSelecao
+          parametro="status"
+          rotulo="Filtrar por status"
+          opcoes={[
+            { valor: "", rotulo: "Todos os status" },
+            ...STATUS.map((s) => ({ valor: s, rotulo: ROTULO_STATUS[s] })),
+          ]}
+        />
+        {filtrando ? (
+          <Link
+            href="/pedidos"
+            className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-slate-100"
+          >
+            limpar filtros
+          </Link>
+        ) : null}
+      </div>
 
       {filtro === "atrasados" ? (
-        <Alerta tom="aviso">
-          Mostrando so pedidos com prazo vencido.{" "}
-          <Link href="/pedidos" className="underline">
-            ver todos
-          </Link>
-        </Alerta>
+        <Alerta tom="aviso">Mostrando so pedidos com prazo vencido.</Alerta>
       ) : null}
 
       {pedidos.length === 0 ? (
         <Vazio criatura="dragao">
-          {filtro
-            ? "Nenhum pedido atrasado."
+          {filtrando
+            ? "Nenhum pedido encontrado com esses filtros."
             : "Nenhum pedido ainda. Use o botao acima para registrar a primeira encomenda."}
         </Vazio>
       ) : (
@@ -127,7 +179,9 @@ export default async function PedidosPage({ searchParams }: PageProps<"/pedidos"
                 <td className="px-4 py-2 tabular-nums">
                   <span
                     className={
-                      custo > 0 && margem < 50 ? "text-amber-700" : "text-slate-600"
+                      custo > 0 && margem < 50
+                        ? "text-amber-700"
+                        : "text-slate-600"
                     }
                   >
                     {custo > 0 ? `${margem.toFixed(0)}%` : "--"}

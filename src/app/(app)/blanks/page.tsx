@@ -2,14 +2,31 @@ import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, paraNumero, MIN_POLIESTER_SUBLIMACAO } from "@/lib/dominio";
+import { contem, termoDe } from "@/lib/busca";
 import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
+import { Busca } from "@/components/busca";
 import { FormularioBlank } from "./formulario";
 import { alternarAtivoBlank } from "./actions";
 
-export default async function BlanksPage() {
+export default async function BlanksPage({
+  searchParams,
+}: PageProps<"/blanks">) {
   await exigirPapel("DONO", "ESTAMPADOR");
 
+  const termo = termoDe((await searchParams).q);
+
   const blanks = await prisma.blank.findMany({
+    where: termo
+      ? {
+          OR: [
+            { modelo: contem(termo) },
+            { cor: contem(termo) },
+            { tamanho: contem(termo) },
+            { composicao: contem(termo) },
+            { fornecedor: contem(termo) },
+          ],
+        }
+      : {},
     orderBy: [{ ativo: "desc" }, { modelo: "asc" }, { cor: "asc" }, { tamanho: "asc" }],
   });
 
@@ -25,6 +42,11 @@ export default async function BlanksPage() {
 
       <FormularioBlank />
 
+      <Busca
+        placeholder="Modelo, cor, tamanho ou composicao"
+        rotulo="Buscar peca"
+      />
+
       {abaixoMinimo.length > 0 ? (
         <Alerta tom="aviso">
           {abaixoMinimo.length} item(ns) no estoque minimo ou abaixo. Repor antes
@@ -34,7 +56,9 @@ export default async function BlanksPage() {
 
       {blanks.length === 0 ? (
         <Vazio criatura="minotauro">
-          Nenhuma peca cadastrada. Use o botao acima para criar a primeira.
+          {termo
+            ? `Nenhuma peca encontrada para "${termo}".`
+            : "Nenhuma peca cadastrada. Use o botao acima para criar a primeira."}
         </Vazio>
       ) : (
         <Tabela

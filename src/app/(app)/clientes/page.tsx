@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { contem, termoDe } from "@/lib/busca";
 import { Tabela, Titulo, Vazio } from "@/components/ui";
+import { Busca } from "@/components/busca";
 import { FormularioCliente } from "./formulario";
 import { alternarAtivoCliente } from "./actions";
 
@@ -15,10 +17,25 @@ const ROTULO_CANAL: Record<string, string> = {
   INDICACAO: "Indicacao",
 };
 
-export default async function ClientesPage() {
+export default async function ClientesPage({
+  searchParams,
+}: PageProps<"/clientes">) {
   await exigirPapel("DONO", "MARKETING");
 
+  const termo = termoDe((await searchParams).q);
+
   const clientes = await prisma.cliente.findMany({
+    where: termo
+      ? {
+          OR: [
+            { nome: contem(termo) },
+            { telefone: contem(termo) },
+            { documento: contem(termo.replace(/\D/g, "")) },
+            { cidade: contem(termo) },
+            { email: contem(termo) },
+          ],
+        }
+      : {},
     orderBy: [{ ativo: "desc" }, { nome: "asc" }],
     select: {
       id: true,
@@ -40,9 +57,16 @@ export default async function ClientesPage() {
 
       <FormularioCliente />
 
+      <Busca
+        placeholder="Nome, telefone, documento ou cidade"
+        rotulo="Buscar cliente"
+      />
+
       {clientes.length === 0 ? (
         <Vazio criatura="fenix">
-          Nenhum cliente cadastrado. Use o botao acima para criar o primeiro.
+          {termo
+            ? `Nenhum cliente encontrado para "${termo}".`
+            : "Nenhum cliente cadastrado. Use o botao acima para criar o primeiro."}
         </Vazio>
       ) : (
         <Tabela

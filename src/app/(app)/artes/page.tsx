@@ -7,7 +7,9 @@ import {
   urlsAssinadasArtes,
 } from "@/lib/supabase/admin";
 import { MiniaturaArte } from "@/components/miniatura-arte";
+import { contem, termoDe } from "@/lib/busca";
 import { Tabela, Titulo, Vazio } from "@/components/ui";
+import { Busca } from "@/components/busca";
 import { FormularioArte } from "./formulario";
 import { mudarStatusArte } from "./actions";
 
@@ -27,12 +29,27 @@ const TOM_STATUS: Record<string, string> = {
   ARQUIVADA: "bg-slate-100 text-slate-400",
 };
 
-export default async function ArtesPage() {
+export default async function ArtesPage({
+  searchParams,
+}: PageProps<"/artes">) {
   await exigirPapel("DONO", "MARKETING", "ESTAMPADOR");
+
+  const termo = termoDe((await searchParams).q);
 
   const [artes, clientes] = await Promise.all([
     prisma.arte.findMany({
-      where: { status: { not: "ARQUIVADA" } },
+      where: {
+        status: { not: "ARQUIVADA" },
+        ...(termo
+          ? {
+              OR: [
+                { nome: contem(termo) },
+                { arquivoNome: contem(termo) },
+                { cliente: { nome: contem(termo) } },
+              ],
+            }
+          : {}),
+      },
       orderBy: { criadoEm: "desc" },
       take: 100,
       select: {
@@ -65,10 +82,13 @@ export default async function ArtesPage() {
 
       <FormularioArte clientes={clientes} />
 
+      <Busca placeholder="Nome da arte, arquivo ou cliente" rotulo="Buscar arte" />
+
       {artes.length === 0 ? (
         <Vazio criatura="dragao">
-          Nenhuma arte enviada ainda. Use o formulario acima para subir a
-          primeira.
+          {termo
+            ? `Nenhuma arte encontrada para "${termo}".`
+            : "Nenhuma arte enviada ainda. Use o formulario acima para subir a primeira."}
         </Vazio>
       ) : (
         <Tabela
