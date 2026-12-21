@@ -9,6 +9,8 @@ const ROTAS_PUBLICAS = [
   "/offline",
   "/sw.js",
   "/manifest.webmanifest",
+  // health check precisa responder sem sessao para o Render conseguir sondar
+  "/api/health",
 ];
 
 /**

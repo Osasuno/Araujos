@@ -60,14 +60,18 @@ export default async function PainelPage() {
         },
         select: { valorTotal: true, custoTotal: true },
       }),
-      prisma.$queryRaw<{ n: bigint }[]>`
-        select count(*)::bigint as n from insumo
-        where ativo = true and saldo <= saldo_minimo
-      `,
-      prisma.$queryRaw<{ n: bigint }[]>`
-        select count(*)::bigint as n from blank
-        where ativo = true and "qtdEstoque" <= "estoqueMinimo"
-      `,
+      // Comparar duas colunas entre si nao cabe no `where` do Prisma, e SQL
+      // cru aqui ja custou um 500 em producao por causa do nome da coluna.
+      // Sao poucas dezenas de linhas: filtrar em memoria e mais barato que
+      // manter identificador escrito a mao.
+      prisma.insumo.findMany({
+        where: { ativo: true },
+        select: { saldo: true, saldoMinimo: true },
+      }),
+      prisma.blank.findMany({
+        where: { ativo: true },
+        select: { qtdEstoque: true, estoqueMinimo: true },
+      }),
     ]);
 
   const faturamento = pedidosMes.reduce(
@@ -77,8 +81,12 @@ export default async function PainelPage() {
   const custo = pedidosMes.reduce((s, p) => s + paraNumero(p.custoTotal), 0);
   const margem = margemEfetivaPct(custo, faturamento);
 
-  const nInsumos = Number(insumosBaixos[0]?.n ?? 0);
-  const nBlanks = Number(blanksBaixos[0]?.n ?? 0);
+  const nInsumos = insumosBaixos.filter(
+    (i) => paraNumero(i.saldo) <= paraNumero(i.saldoMinimo),
+  ).length;
+  const nBlanks = blanksBaixos.filter(
+    (b) => b.qtdEstoque <= b.estoqueMinimo,
+  ).length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
