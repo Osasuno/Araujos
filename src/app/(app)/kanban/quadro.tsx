@@ -19,6 +19,7 @@ import type { EtapaProducao, Tecnica } from "@/generated/prisma/enums";
 import { COLUNAS } from "@/lib/kanban";
 import { MiniaturaArte } from "@/components/miniatura-arte";
 import { moverCard } from "./actions";
+import { cancelarPedido } from "../pedidos/actions";
 
 export type ItemCard = {
   id: string;
@@ -219,6 +220,8 @@ function PainelDetalhe({
   card: CardOP;
   aoFechar: () => void;
 }) {
+  const [confirmando, setConfirmando] = useState(false);
+
   return (
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-6"
@@ -321,14 +324,52 @@ function PainelDetalhe({
           ))}
         </ul>
 
-        <div className="mt-4 flex items-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
           <Link
             href={`/pedidos/${card.pedidoId}`}
             className="rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-700"
           >
             Abrir pedido completo
           </Link>
+
+          {/*
+            Confirmacao em dois passos em vez de window.confirm: cancelar fica a
+            um clique de distancia dentro de um quadro que se arrasta, entao o
+            toque errado nao pode valer.
+          */}
+          {confirmando ? (
+            <form action={cancelarPedido} className="flex items-center gap-2">
+              <input type="hidden" name="id" value={card.pedidoId} />
+              <span className="text-sm text-red-700">Cancelar mesmo?</span>
+              <button
+                type="submit"
+                className="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-700"
+              >
+                Sim, cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmando(false)}
+                className="rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
+              >
+                Nao
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmando(true)}
+              className="rounded-lg px-3 py-2 text-sm text-red-600 transition hover:bg-red-50"
+            >
+              Cancelar pedido
+            </button>
+          )}
         </div>
+
+        <p className="mt-3 text-xs text-slate-400">
+          Cancelar tira o card do quadro e mantem o pedido no historico. Da para
+          reabrir na tela do pedido.
+        </p>
       </div>
     </div>
   );

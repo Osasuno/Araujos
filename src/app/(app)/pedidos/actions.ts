@@ -12,6 +12,7 @@ import {
   validarTecnicaBlank,
   type TaxasCusto,
 } from "@/lib/dominio";
+import { statusDoPedidoPara } from "@/lib/kanban";
 
 export type EstadoPedido = { erro?: string; ok?: string };
 
@@ -389,8 +390,13 @@ export async function editarItensPedido(
 }
 
 /**
- * Cancela o pedido. Nao apaga: o historico de margem e de canal continua
- * valendo para relatorio, e a OP some do kanban por filtro de status.
+ * Cancela o pedido.
+ *
+ * Nao existe exclusao de pedido, de proposito. O numero do pedido e o que voce
+ * usa na conversa com o cliente; se o 12 sumir, o historico passa a ter um
+ * buraco e ninguem sabe se foi cancelado ou se nunca existiu. Cancelado some
+ * do kanban (a consulta filtra por status) e continua no relatorio de margem e
+ * de canal.
  */
 export async function cancelarPedido(formData: FormData) {
   await exigirPapel("DONO", "MARKETING");
@@ -399,6 +405,37 @@ export async function cancelarPedido(formData: FormData) {
   await prisma.pedido.update({
     where: { id },
     data: { status: "CANCELADO" },
+  });
+
+  revalidatePath("/pedidos");
+  revalidatePath(`/pedidos/${id}`);
+  revalidatePath("/kanban");
+  revalidatePath("/");
+}
+
+/**
+ * Desfaz o cancelamento. Existe porque cancelar virou um clique dentro do
+ * kanban, e um clique errado sem volta e pior que dois cliques com volta.
+ *
+ * O status volta a refletir a etapa em que a OP parou, nao um valor fixo: se a
+ * producao ja estava em Prensagem, o pedido volta para EM_PRODUCAO.
+ */
+export async function reabrirPedido(formData: FormData) {
+  await exigirPapel("DONO", "MARKETING");
+  const id = z.uuid().parse(formData.get("id"));
+
+  const pedido = await prisma.pedido.findUniqueOrThrow({
+    where: { id },
+    select: { status: true, ordens: { select: { etapa: true } } },
+  });
+
+  if (pedido.status !== "CANCELADO") return;
+
+  const etapa = pedido.ordens[0]?.etapa ?? "AGUARDANDO_ARTE";
+
+  await prisma.pedido.update({
+    where: { id },
+    data: { status: statusDoPedidoPara(etapa) },
   });
 
   revalidatePath("/pedidos");

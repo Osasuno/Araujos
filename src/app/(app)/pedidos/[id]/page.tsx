@@ -6,7 +6,7 @@ import { formatarBRL, margemEfetivaPct, paraNumero } from "@/lib/dominio";
 import { COLUNAS } from "@/lib/kanban";
 import { Alerta, Painel, Tabela, Titulo } from "@/components/ui";
 import { EditorDados, EditorItens } from "./editor";
-import { cancelarPedido } from "../actions";
+import { cancelarPedido, reabrirPedido } from "../actions";
 import type { Linha } from "../itens-pedido";
 
 const ROTULO_STATUS: Record<string, string> = {
@@ -103,10 +103,21 @@ export default async function PedidoPage({ params }: PageProps<"/pedidos/[id]">)
       </Titulo>
 
       {pedido.status === "CANCELADO" ? (
-        <Alerta>
-          Pedido cancelado. Fica no historico para relatorio de margem e de
-          canal, mas sumiu do kanban.
-        </Alerta>
+        <div className="space-y-2">
+          <Alerta>
+            Pedido cancelado. Fica no historico para relatorio de margem e de
+            canal, mas sumiu do kanban.
+          </Alerta>
+          <form action={reabrirPedido}>
+            <input type="hidden" name="id" value={pedido.id} />
+            <button
+              type="submit"
+              className="rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-700"
+            >
+              Reabrir pedido
+            </button>
+          </form>
+        </div>
       ) : null}
 
       <Painel titulo="Resumo">
