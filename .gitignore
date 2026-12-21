@@ -52,3 +52,6 @@ renderapi.txt
 
 # o exemplo deve ser versionado
 !.env.example
+
+# artefato local do deploy
+.render-service-id
