@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-marca-50: #eef2ff;
+  --color-marca-100: #e0e7ff;
+  --color-marca-500: #6366f1;
+  --color-marca-600: #4f46e5;
+  --color-marca-700: #4338ca;
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* O kanban rola na horizontal no celular; esconde a barra sem perder o scroll */
+.rolagem-suave {
+  scrollbar-width: thin;
+}

@@ -1,0 +1,30 @@
+# Blueprint do Render. Com o repo conectado, "New > Blueprint" le este arquivo.
+# Region ohio = us-east-2, mesma do Supabase: evita latencia entre app e banco.
+services:
+  - type: web
+    name: estamparia-araujos
+    runtime: node
+    region: ohio
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    # /login e a unica rota publica: serve de health check sem exigir sessao.
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      # Marcadas como sync:false: os valores sao definidos no painel/API,
+      # nunca no repositorio.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

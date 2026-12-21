@@ -1,0 +1,143 @@
+import Link from "next/link";
+import { exigirLogin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { formatarBRL, margemEfetivaPct, paraNumero } from "@/lib/dominio";
+import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
+
+const TOM_STATUS: Record<string, string> = {
+  ORCAMENTO: "bg-slate-100 text-slate-600",
+  CONFIRMADO: "bg-marca-50 text-marca-700",
+  EM_PRODUCAO: "bg-amber-50 text-amber-700",
+  PRONTO: "bg-teal-50 text-teal-700",
+  ENTREGUE: "bg-emerald-50 text-emerald-700",
+  CANCELADO: "bg-red-50 text-red-700",
+};
+
+const ROTULO_STATUS: Record<string, string> = {
+  ORCAMENTO: "Orcamento",
+  CONFIRMADO: "Confirmado",
+  EM_PRODUCAO: "Em producao",
+  PRONTO: "Pronto",
+  ENTREGUE: "Entregue",
+  CANCELADO: "Cancelado",
+};
+
+export default async function PedidosPage({ searchParams }: PageProps<"/pedidos">) {
+  await exigirLogin();
+  const params = await searchParams;
+  const filtro = typeof params.filtro === "string" ? params.filtro : null;
+  const novo = typeof params.novo === "string" ? params.novo : null;
+
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  const pedidos = await prisma.pedido.findMany({
+    where:
+      filtro === "atrasados"
+        ? {
+            prazoEntrega: { lt: hoje },
+            status: { in: ["CONFIRMADO", "EM_PRODUCAO", "PRONTO"] },
+          }
+        : {},
+    orderBy: { numero: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      numero: true,
+      status: true,
+      dataPedido: true,
+      prazoEntrega: true,
+      valorTotal: true,
+      custoTotal: true,
+      cliente: { select: { nome: true } },
+      itens: { select: { quantidade: true } },
+    },
+  });
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5">
+      <Titulo
+        descricao="Toda peca nasce aqui. Confirmar o pedido ja cria o card na producao."
+        acao={
+          <Link
+            href="/pedidos/novo"
+            className="rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-700"
+          >
+            Novo pedido
+          </Link>
+        }
+      >
+        Pedidos
+      </Titulo>
+
+      {novo ? <Alerta tom="ok">Pedido #{novo} criado e enviado para a producao.</Alerta> : null}
+
+      {filtro === "atrasados" ? (
+        <Alerta tom="aviso">
+          Mostrando so pedidos com prazo vencido.{" "}
+          <Link href="/pedidos" className="underline">
+            ver todos
+          </Link>
+        </Alerta>
+      ) : null}
+
+      {pedidos.length === 0 ? (
+        <Vazio>
+          {filtro ? "Nenhum pedido atrasado." : "Nenhum pedido ainda."}
+        </Vazio>
+      ) : (
+        <Tabela
+          colunas={["#", "Cliente", "Pecas", "Prazo", "Valor", "Margem", "Status"]}
+        >
+          {pedidos.map((p) => {
+            const valor = paraNumero(p.valorTotal);
+            const custo = paraNumero(p.custoTotal);
+            const margem = margemEfetivaPct(custo, valor);
+            const atrasado =
+              p.prazoEntrega &&
+              p.prazoEntrega < hoje &&
+              !["ENTREGUE", "CANCELADO"].includes(p.status);
+
+            return (
+              <tr key={p.id} className="hover:bg-slate-50">
+                <td className="px-4 py-2 font-semibold tabular-nums">
+                  {p.numero}
+                </td>
+                <td className="px-4 py-2">{p.cliente.nome}</td>
+                <td className="px-4 py-2 tabular-nums text-slate-600">
+                  {p.itens.reduce((s, i) => s + i.quantidade, 0)}
+                </td>
+                <td className="px-4 py-2 text-slate-600">
+                  {p.prazoEntrega ? (
+                    <span className={atrasado ? "font-medium text-red-600" : ""}>
+                      {p.prazoEntrega.toLocaleDateString("pt-BR")}
+                    </span>
+                  ) : (
+                    "--"
+                  )}
+                </td>
+                <td className="px-4 py-2 tabular-nums">{formatarBRL(valor)}</td>
+                <td className="px-4 py-2 tabular-nums">
+                  <span
+                    className={
+                      custo > 0 && margem < 50 ? "text-amber-700" : "text-slate-600"
+                    }
+                  >
+                    {custo > 0 ? `${margem.toFixed(0)}%` : "--"}
+                  </span>
+                </td>
+                <td className="px-4 py-2">
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${TOM_STATUS[p.status]}`}
+                  >
+                    {ROTULO_STATUS[p.status]}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </Tabela>
+      )}
+    </div>
+  );
+}

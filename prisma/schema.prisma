@@ -1,0 +1,423 @@
+// Estamparia Araujos - schema do dominio
+// Modelo: producao sob encomenda, tecnicas DTF e Sublimacao.
+// Nao existe estoque de produto acabado: toda peca nasce de um pedido.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: a connection string vive em prisma.config.ts (migrations)
+// e no driver adapter passado ao PrismaClient (runtime).
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Papel {
+  DONO
+  ESTAMPADOR
+  MARKETING
+  ENTREGADOR
+}
+
+enum Canal {
+  INSTAGRAM
+  WHATSAPP
+  LOJA_VIRTUAL
+  MARKETPLACE
+  ATACADO
+  PRESENCIAL
+  INDICACAO
+}
+
+enum Tecnica {
+  DTF
+  SUBLIMACAO
+}
+
+enum TipoPessoa {
+  PF
+  PJ
+}
+
+enum StatusArte {
+  RASCUNHO
+  ENVIADA_CLIENTE
+  APROVADA
+  REPROVADA
+  ARQUIVADA
+}
+
+enum StatusPedido {
+  ORCAMENTO
+  CONFIRMADO
+  EM_PRODUCAO
+  PRONTO
+  ENTREGUE
+  CANCELADO
+}
+
+/// Colunas do kanban de producao. Serve DTF e Sublimacao:
+/// IMPRESSAO = filme (DTF) ou papel (Sublimacao).
+enum EtapaProducao {
+  AGUARDANDO_ARTE
+  ARTE_APROVADA
+  IMPRESSAO
+  PRENSAGEM
+  CONFERENCIA
+  PRONTO
+  ENTREGUE
+}
+
+enum PosicaoEstampa {
+  FRENTE
+  COSTAS
+  FRENTE_E_COSTAS
+  MANGA
+  BOLSO
+  BARRA
+  PERSONALIZADA
+}
+
+enum TipoInsumo {
+  FILME_DTF
+  PO_ADESIVO
+  PAPEL_SUBLIMATICO
+  TINTA
+  EMBALAGEM
+  OUTRO
+}
+
+enum TipoMovimento {
+  ENTRADA
+  SAIDA
+  AJUSTE
+  PERDA
+}
+
+enum TipoEntrega {
+  RETIRADA
+  MOTOBOY
+  CORREIOS
+  TRANSPORTADORA
+}
+
+enum StatusEntrega {
+  PENDENTE
+  EM_ROTA
+  ENTREGUE
+  FALHOU
+}
+
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+  CARTAO_CREDITO
+  CARTAO_DEBITO
+  BOLETO
+  TRANSFERENCIA
+}
+
+/// NFE = mercadoria (vende a peca pronta). NFSE = servico (cliente traz a peca).
+enum TipoNota {
+  NFE
+  NFSE
+}
+
+// ============================================================
+// PESSOAS
+// ============================================================
+
+model Usuario {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// uid do Supabase Auth
+  authId    String?  @unique @db.Uuid
+  nome      String
+  email     String   @unique
+  papel     Papel
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now())
+  editadoEm DateTime @updatedAt
+
+  ordensResponsavel OrdemProducao[]   @relation("ResponsavelOP")
+  entregas          Entrega[]         @relation("Entregador")
+  artesCriadas      Arte[]            @relation("CriadorArte")
+  movimentos        MovimentoInsumo[] @relation("CriadorMovimento")
+
+  @@map("usuario")
+}
+
+model Cliente {
+  id          String     @id @default(uuid()) @db.Uuid
+  nome        String
+  tipo        TipoPessoa @default(PF)
+  /// CPF ou CNPJ, so digitos
+  documento   String?    @unique
+  email       String?
+  telefone    String?
+  canalOrigem Canal
+  cep         String?
+  logradouro  String?
+  numero      String?
+  complemento String?
+  bairro      String?
+  cidade      String?
+  uf          String?    @db.Char(2)
+  observacoes String?
+  ativo       Boolean    @default(true)
+  criadoEm    DateTime   @default(now())
+  editadoEm   DateTime   @updatedAt
+
+  pedidos Pedido[]
+  artes   Arte[]
+
+  @@index([nome])
+  @@map("cliente")
+}
+
+// ============================================================
+// CATALOGO
+// ============================================================
+
+/// Peca crua em estoque (camiseta lisa, moletom, caneca...).
+/// percentualPoliester e corClara existem para validar Sublimacao:
+/// sublimacao exige poliester alto e peca de cor clara.
+model Blank {
+  modelo             String
+  composicao         String
+  percentualPoliester Int     @default(0)
+  cor                String
+  corClara           Boolean @default(true)
+  tamanho            String
+  custoUnit          Decimal @db.Decimal(10, 2)
+  fornecedor         String?
+  qtdEstoque         Int     @default(0)
+  estoqueMinimo      Int     @default(0)
+  ativo              Boolean @default(true)
+
+  id        String   @id @default(uuid()) @db.Uuid
+  criadoEm  DateTime @default(now())
+  editadoEm DateTime @updatedAt
+
+  itens ItemPedido[]
+
+  @@unique([modelo, cor, tamanho])
+  @@index([ativo])
+  @@map("blank")
+}
+
+/// Arquivo de arte enviado por upload. Versionado: cada revisao aprovada
+/// pelo cliente vira uma versao nova, a anterior fica no historico.
+model Arte {
+  id                  String     @id @default(uuid()) @db.Uuid
+  nome                String
+  /// preenchido quando a arte e exclusiva de um cliente
+  clienteId           String?    @db.Uuid
+  arquivoPath         String
+  arquivoNome         String
+  versao              Int        @default(1)
+  status              StatusArte @default(RASCUNHO)
+  tecnicasCompativeis Tecnica[]
+  larguraCm           Decimal?   @db.Decimal(6, 2)
+  alturaCm            Decimal?   @db.Decimal(6, 2)
+  observacoes         String?
+  criadoPorId         String?    @db.Uuid
+  criadoEm            DateTime   @default(now())
+  editadoEm           DateTime   @updatedAt
+
+  cliente   Cliente?     @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  criadoPor Usuario?     @relation("CriadorArte", fields: [criadoPorId], references: [id], onDelete: SetNull)
+  itens     ItemPedido[]
+
+  @@index([status])
+  @@index([clienteId])
+  @@map("arte")
+}
+
+// ============================================================
+// PEDIDO E PRODUCAO
+// ============================================================
+
+model Pedido {
+  id             String          @id @default(uuid()) @db.Uuid
+  /// numero sequencial legivel, usado na conversa com o cliente
+  numero         Int             @unique @default(autoincrement())
+  clienteId      String          @db.Uuid
+  canal          Canal
+  status         StatusPedido    @default(ORCAMENTO)
+  dataPedido     DateTime        @default(now())
+  prazoEntrega   DateTime?
+  formaPagamento FormaPagamento?
+  pago           Boolean         @default(false)
+  desconto       Decimal         @default(0) @db.Decimal(10, 2)
+  /// soma dos itens menos desconto, gravado na confirmacao
+  valorTotal     Decimal         @default(0) @db.Decimal(10, 2)
+  /// soma do custo dos itens, para apurar margem
+  custoTotal     Decimal         @default(0) @db.Decimal(10, 2)
+  tipoNota       TipoNota?
+  nfNumero       String?
+  nfUrl          String?
+  observacoes    String?
+  criadoEm       DateTime        @default(now())
+  editadoEm      DateTime        @updatedAt
+
+  cliente Cliente         @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  itens   ItemPedido[]
+  ordens  OrdemProducao[]
+  entrega Entrega?
+
+  @@index([status])
+  @@index([clienteId])
+  @@index([dataPedido])
+  @@map("pedido")
+}
+
+/// Uma linha do pedido. A area da estampa (largura x altura) e o que
+/// determina o consumo de filme/papel e portanto o custo real da peca.
+model ItemPedido {
+  id                String         @id @default(uuid()) @db.Uuid
+  pedidoId          String         @db.Uuid
+  arteId            String         @db.Uuid
+  blankId           String         @db.Uuid
+  tecnica           Tecnica
+  posicao           PosicaoEstampa @default(FRENTE)
+  quantidade        Int
+  larguraEstampaCm  Decimal        @db.Decimal(6, 2)
+  alturaEstampaCm   Decimal        @db.Decimal(6, 2)
+  precoUnit         Decimal        @db.Decimal(10, 2)
+  /// custo calculado no momento do fechamento (blank + insumo + mao de obra)
+  custoUnit         Decimal        @default(0) @db.Decimal(10, 2)
+  observacoes       String?
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  arte   Arte   @relation(fields: [arteId], references: [id], onDelete: Restrict)
+  blank  Blank  @relation(fields: [blankId], references: [id], onDelete: Restrict)
+
+  @@index([pedidoId])
+  @@map("item_pedido")
+}
+
+/// Card do kanban. Uma OP por pedido; mover o card muda o status do pedido.
+model OrdemProducao {
+  id            String        @id @default(uuid()) @db.Uuid
+  pedidoId      String        @db.Uuid
+  etapa         EtapaProducao @default(AGUARDANDO_ARTE)
+  /// ordenacao dentro da coluna do kanban
+  posicaoKanban Int           @default(0)
+  responsavelId String?       @db.Uuid
+  iniciadaEm    DateTime?
+  concluidaEm   DateTime?
+  observacoes   String?
+  criadoEm      DateTime      @default(now())
+  editadoEm     DateTime      @updatedAt
+
+  pedido      Pedido            @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  responsavel Usuario?          @relation("ResponsavelOP", fields: [responsavelId], references: [id], onDelete: SetNull)
+  movimentos  MovimentoInsumo[]
+
+  @@index([etapa, posicaoKanban])
+  @@index([pedidoId])
+  @@map("ordem_producao")
+}
+
+// ============================================================
+// INSUMOS
+// ============================================================
+
+model Insumo {
+  id          String     @id @default(uuid()) @db.Uuid
+  nome        String
+  tipo        TipoInsumo
+  /// unidade de controle: cm2, ml, g, un
+  unidade     String
+  saldo       Decimal    @default(0) @db.Decimal(12, 3)
+  saldoMinimo Decimal    @default(0) @db.Decimal(12, 3)
+  custoUnit   Decimal    @db.Decimal(12, 6)
+  fornecedor  String?
+  ativo       Boolean    @default(true)
+  criadoEm    DateTime   @default(now())
+  editadoEm   DateTime   @updatedAt
+
+  movimentos MovimentoInsumo[]
+
+  @@index([tipo])
+  @@map("insumo")
+}
+
+model MovimentoInsumo {
+  id              String        @id @default(uuid()) @db.Uuid
+  insumoId        String        @db.Uuid
+  tipo            TipoMovimento
+  quantidade      Decimal       @db.Decimal(12, 3)
+  custoTotal      Decimal       @default(0) @db.Decimal(10, 2)
+  ordemProducaoId String?       @db.Uuid
+  observacoes     String?
+  criadoPorId     String?       @db.Uuid
+  criadoEm        DateTime      @default(now())
+
+  insumo        Insumo         @relation(fields: [insumoId], references: [id], onDelete: Restrict)
+  ordemProducao OrdemProducao? @relation(fields: [ordemProducaoId], references: [id], onDelete: SetNull)
+  criadoPor     Usuario?       @relation("CriadorMovimento", fields: [criadoPorId], references: [id], onDelete: SetNull)
+
+  @@index([insumoId, criadoEm])
+  @@map("movimento_insumo")
+}
+
+// ============================================================
+// ENTREGA
+// ============================================================
+
+model Entrega {
+  id            String        @id @default(uuid()) @db.Uuid
+  pedidoId      String        @unique @db.Uuid
+  tipo          TipoEntrega
+  status        StatusEntrega @default(PENDENTE)
+  entregadorId  String?       @db.Uuid
+  cep           String?
+  logradouro    String?
+  numero        String?
+  complemento   String?
+  bairro        String?
+  cidade        String?
+  uf            String?       @db.Char(2)
+  rastreio      String?
+  frete         Decimal       @default(0) @db.Decimal(10, 2)
+  dataPrevista  DateTime?
+  dataEntrega   DateTime?
+  comprovanteUrl String?
+  observacoes   String?
+  criadoEm      DateTime      @default(now())
+  editadoEm     DateTime      @updatedAt
+
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  entregador Usuario? @relation("Entregador", fields: [entregadorId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([entregadorId])
+  @@map("entrega")
+}
+
+// ============================================================
+// PRECIFICACAO
+// ============================================================
+
+/// Tabela de uma linha so. Guarda as taxas usadas no calculo de custo.
+/// Custo DTF   = blank + area*(filme + tinta + po) + mao de obra
+/// Custo Subl. = blank + area*(papel + tinta)      + mao de obra
+model ConfiguracaoCusto {
+  id                   Int      @id @default(1)
+  custoFilmeDtfCm2     Decimal  @default(0) @db.Decimal(12, 6)
+  custoPapelSubCm2     Decimal  @default(0) @db.Decimal(12, 6)
+  custoTintaDtfCm2     Decimal  @default(0) @db.Decimal(12, 6)
+  custoTintaSubCm2     Decimal  @default(0) @db.Decimal(12, 6)
+  custoPoAdesivoCm2    Decimal  @default(0) @db.Decimal(12, 6)
+  maoDeObraPorPeca     Decimal  @default(0) @db.Decimal(10, 2)
+  margemPadraoPct      Decimal  @default(100) @db.Decimal(5, 2)
+  editadoEm            DateTime @updatedAt
+
+  @@map("configuracao_custo")
+}
