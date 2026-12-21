@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1e1b4b"/>
+  <g>
+    <!-- ===== tentaculos: poligono em zigue-zague afunilando ===== -->
+    <polygon points="160,250 120,300 150,330 96,356 112,312 138,288 150,252" fill="#7e22ce"/>
+    <polygon points="178,262 164,320 196,348 170,384 160,330 162,274" fill="#9333ea"/>
+    <polygon points="222,262 238,320 206,348 232,384 242,330 240,274" fill="#a855f7"/>
+    <polygon points="240,250 280,300 250,330 304,356 288,312 262,288 250,252" fill="#7e22ce"/>
+    <polygon points="140,238 76,256 60,300 24,286 60,240 112,222" fill="#6b21a8"/>
+    <polygon points="260,238 324,256 340,300 376,286 340,240 288,222" fill="#9333ea"/>
+
+    <!-- ===== manto: cone apontando para cima ===== -->
+    <polygon points="200,36 246,154 200,180 154,154" fill="#a855f7"/>
+    <polygon points="200,36 246,154 200,180" fill="#9333ea"/>
+    <polygon points="154,154 246,154 200,180" fill="#7e22ce"/>
+
+    <!-- ===== cabeca ===== -->
+    <polygon points="152,160 248,160 262,224 138,224" fill="#9333ea"/>
+    <polygon points="138,224 262,224 200,258" fill="#7e22ce"/>
+
+    <!-- ===== olhos grandes, marca do kraken ===== -->
+    <polygon points="156,178 196,186 160,206" fill="#2e1065"/>
+    <polygon points="244,178 204,186 240,206" fill="#2e1065"/>
+    <polygon points="163,184 189,189 165,200" fill="#fbbf24"/>
+    <polygon points="237,184 211,189 235,200" fill="#fbbf24"/>
+    <polygon points="172,187 182,190 173,195" fill="#2e1065"/>
+    <polygon points="228,187 218,190 227,195" fill="#2e1065"/>
+
+    <!-- ===== bico ===== -->
+    <polygon points="188,232 212,232 200,250" fill="#2e1065"/>
+  </g>
+</svg>
