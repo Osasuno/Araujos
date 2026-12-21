@@ -103,6 +103,39 @@ Antes de emitir, confirme com o contador se a operação sai como **mercadoria**
 (NF-e, vocês compram a peça e vendem pronta) ou **serviço** (NFS-e, o cliente
 traz a peça). O campo `tipoNota` existe para registrar isso.
 
+## PWA
+
+Instalável no celular e no desktop: `manifest.webmanifest` gerado por
+`src/app/manifest.ts`, ícones em `public/` e service worker em `public/sw.js`.
+Atalhos de toque longo vão para Produção, Novo pedido e Entregas.
+
+Regenerar ícones depois de mudar a cor ou o desenho:
+
+```bash
+npm run icones
+```
+
+**O service worker não guarda dado de pedido, de propósito.** Num sistema de
+produção, servir tela velha do cache é pior que não abrir: o estampador
+produziria com base em informação vencida. A estratégia é:
+
+| Tipo de requisição | Comportamento |
+|---|---|
+| Navegação | rede primeiro; se cair, página `/offline` |
+| `/_next/static` e ícones | cache primeiro (nomes versionados por hash) |
+| `/auth`, `/login` | nunca interceptado, token vencido precisa falhar de verdade |
+| Resto | passa direto |
+
+`/offline`, `/sw.js` e `/manifest.webmanifest` são liberados no `proxy.ts`. Sem
+isso o service worker cacheia o redirect para `/login` na instalação e o app
+quebra offline.
+
+O SW só é registrado em produção: em desenvolvimento ele atrapalha o hot reload
+e mascara mudança de código.
+
+Falta implementar notificação push (requer chaves VAPID e uma tabela de
+inscrições). Instalação na tela inicial já funciona sem isso.
+
 ## Deploy
 
 `render.yaml` é um Blueprint do Render. As cinco variáveis marcadas

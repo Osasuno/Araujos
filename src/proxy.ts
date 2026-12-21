@@ -1,7 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const ROTAS_PUBLICAS = ["/login", "/auth"];
+// /offline, /sw.js e o manifest precisam responder sem sessao: o service
+// worker os busca na instalacao, e um redirect para /login envenenaria o cache.
+const ROTAS_PUBLICAS = [
+  "/login",
+  "/auth",
+  "/offline",
+  "/sw.js",
+  "/manifest.webmanifest",
+];
 
 /**
  * Renova o token do Supabase a cada request e barra acesso anonimo.
@@ -60,7 +68,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // tudo, menos estaticos e imagens
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // tudo, menos estaticos, imagens e os arquivos do PWA
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
