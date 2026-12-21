@@ -72,7 +72,7 @@ const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
       }),
   },
   {
-    tela: "kanban: cards",
+    tela: "kanban: cards + itens + arte",
     executar: () =>
       prisma.ordemProducao.findMany({
         where: { pedido: { status: { not: "CANCELADO" } } },
@@ -81,15 +81,57 @@ const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
           id: true,
           etapa: true,
           posicaoKanban: true,
+          observacoes: true,
           pedido: {
             select: {
+              id: true,
               numero: true,
               prazoEntrega: true,
-              cliente: { select: { nome: true } },
-              itens: { select: { quantidade: true, tecnica: true } },
+              observacoes: true,
+              cliente: { select: { nome: true, telefone: true } },
+              itens: {
+                orderBy: { id: "asc" },
+                select: {
+                  id: true,
+                  tecnica: true,
+                  posicao: true,
+                  quantidade: true,
+                  larguraEstampaCm: true,
+                  alturaEstampaCm: true,
+                  arte: {
+                    select: {
+                      nome: true,
+                      arquivoPath: true,
+                      arquivoNome: true,
+                      status: true,
+                    },
+                  },
+                  blank: { select: { modelo: true, cor: true, tamanho: true } },
+                },
+              },
             },
           },
           responsavel: { select: { nome: true } },
+        },
+      }),
+  },
+  {
+    tela: "artes: lista com miniatura",
+    executar: () =>
+      prisma.arte.findMany({
+        where: { status: { not: "ARQUIVADA" } },
+        orderBy: { criadoEm: "desc" },
+        take: 100,
+        select: {
+          id: true,
+          nome: true,
+          status: true,
+          arquivoNome: true,
+          arquivoPath: true,
+          larguraCm: true,
+          alturaCm: true,
+          tecnicasCompativeis: true,
+          cliente: { select: { nome: true } },
         },
       }),
   },

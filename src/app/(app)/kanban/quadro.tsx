@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import {
   DndContext,
@@ -16,18 +17,50 @@ import {
 } from "@dnd-kit/core";
 import type { EtapaProducao, Tecnica } from "@/generated/prisma/enums";
 import { COLUNAS } from "@/lib/kanban";
+import { MiniaturaArte } from "@/components/miniatura-arte";
 import { moverCard } from "./actions";
+
+export type ItemCard = {
+  id: string;
+  arteNome: string;
+  arteStatus: string;
+  arteUrl: string | null;
+  arteVisualizavel: boolean;
+  arteExtensao: string;
+  produto: string;
+  tecnica: Tecnica;
+  posicao: string;
+  quantidade: number;
+  medida: string;
+};
 
 export type CardOP = {
   id: string;
   etapa: EtapaProducao;
+  pedidoId: string;
   numero: number;
   cliente: string;
-  pecas: number;
-  tecnicas: Tecnica[];
+  telefone: string | null;
   prazo: string | null;
   responsavel: string | null;
+  observacoes: string | null;
+  pecas: number;
+  itens: ItemCard[];
 };
+
+const ROTULO_POSICAO: Record<string, string> = {
+  FRENTE: "Frente",
+  COSTAS: "Costas",
+  FRENTE_E_COSTAS: "Frente e costas",
+  MANGA: "Manga",
+  BOLSO: "Bolso",
+  BARRA: "Barra",
+  PERSONALIZADA: "Outra",
+};
+
+function rotuloTecnica(t: Tecnica) {
+  return t === "DTF" ? "DTF" : "Sublimacao";
+}
 
 function diasAte(iso: string | null): number | null {
   if (!iso) return null;
@@ -46,7 +79,39 @@ function Etiqueta({ children, tom }: { children: string; tom: string }) {
   );
 }
 
-function Card({ card, arrastavel = true }: { card: CardOP; arrastavel?: boolean }) {
+function EtiquetaPrazo({ card }: { card: CardOP }) {
+  const dias = diasAte(card.prazo);
+  if (dias === null) return null;
+  const atrasado = dias < 0 && card.etapa !== "ENTREGUE";
+
+  return (
+    <Etiqueta
+      tom={
+        atrasado
+          ? "bg-red-50 text-red-700"
+          : dias <= 2
+            ? "bg-amber-50 text-amber-700"
+            : "bg-slate-100 text-slate-600"
+      }
+    >
+      {atrasado
+        ? `${Math.abs(dias)}d atrasado`
+        : dias === 0
+          ? "hoje"
+          : `${dias}d`}
+    </Etiqueta>
+  );
+}
+
+function Card({
+  card,
+  arrastavel = true,
+  aoExpandir,
+}: {
+  card: CardOP;
+  arrastavel?: boolean;
+  aoExpandir?: () => void;
+}) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: card.id,
     disabled: !arrastavel,
@@ -54,24 +119,73 @@ function Card({ card, arrastavel = true }: { card: CardOP; arrastavel?: boolean 
 
   const dias = diasAte(card.prazo);
   const atrasado = dias !== null && dias < 0 && card.etapa !== "ENTREGUE";
+  const principal = card.itens[0];
+  const restantes = card.itens.length - 1;
+  const arteParada = card.itens.some((i) => i.arteStatus !== "APROVADA");
 
   return (
     <div
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`cursor-grab touch-none rounded-lg bg-white p-3 text-left ring-1 active:cursor-grabbing ${
+      className={`cursor-grab touch-none rounded-lg bg-white p-2.5 text-left ring-1 active:cursor-grabbing ${
         atrasado ? "ring-red-300" : "ring-slate-200"
       } ${isDragging ? "opacity-30" : "hover:ring-marca-500"}`}
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-sm font-semibold">#{card.numero}</span>
-        <span className="text-xs text-slate-500">{card.pecas} pc</span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs text-slate-500">{card.pecas} pc</span>
+          {aoExpandir ? (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={aoExpandir}
+              aria-label={`Ver detalhes do pedido ${card.numero}`}
+              className="rounded px-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            >
+              expandir
+            </button>
+          ) : null}
+        </div>
       </div>
-      <p className="mt-0.5 truncate text-sm text-slate-700">{card.cliente}</p>
+
+      <p className="truncate text-sm text-slate-700">{card.cliente}</p>
+
+      {principal ? (
+        <div className="mt-2 flex gap-2">
+          <MiniaturaArte
+            url={principal.arteUrl}
+            visualizavel={principal.arteVisualizavel}
+            extensao={principal.arteExtensao}
+            nome={principal.arteNome}
+            className="h-11 w-11"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-medium text-slate-800">
+              {principal.arteNome}
+            </p>
+            <p className="truncate text-[11px] text-slate-500">
+              {principal.produto}
+            </p>
+            <p className="truncate text-[11px] text-slate-400">
+              {rotuloTecnica(principal.tecnica)} ·{" "}
+              {ROTULO_POSICAO[principal.posicao] ?? principal.posicao} ·{" "}
+              {principal.medida}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {restantes > 0 ? (
+        <p className="mt-1.5 text-[11px] text-slate-400">
+          + {restantes} outro{restantes > 1 ? "s" : ""} item
+          {restantes > 1 ? "s" : ""}
+        </p>
+      ) : null}
 
       <div className="mt-2 flex flex-wrap items-center gap-1">
-        {card.tecnicas.map((t) => (
+        {[...new Set(card.itens.map((i) => i.tecnica))].map((t) => (
           <Etiqueta
             key={t}
             tom={
@@ -83,30 +197,139 @@ function Card({ card, arrastavel = true }: { card: CardOP; arrastavel?: boolean 
             {t === "DTF" ? "DTF" : "Subl."}
           </Etiqueta>
         ))}
-        {dias !== null ? (
-          <Etiqueta
-            tom={
-              atrasado
-                ? "bg-red-50 text-red-700"
-                : dias <= 2
-                  ? "bg-amber-50 text-amber-700"
-                  : "bg-slate-100 text-slate-600"
-            }
-          >
-            {atrasado
-              ? `${Math.abs(dias)}d atrasado`
-              : dias === 0
-                ? "hoje"
-                : `${dias}d`}
-          </Etiqueta>
+        <EtiquetaPrazo card={card} />
+        {arteParada ? (
+          <Etiqueta tom="bg-amber-50 text-amber-700">arte pendente</Etiqueta>
         ) : null}
       </div>
 
       {card.responsavel ? (
-        <p className="mt-2 truncate text-xs text-slate-500">
+        <p className="mt-1.5 truncate text-xs text-slate-500">
           {card.responsavel}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function PainelDetalhe({
+  card,
+  aoFechar,
+}: {
+  card: CardOP;
+  aoFechar: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Pedido ${card.numero}`}
+      onClick={aoFechar}
+    >
+      <div
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Pedido #{card.numero}</h2>
+            <p className="text-sm text-slate-600">
+              {card.cliente}
+              {card.telefone ? (
+                <>
+                  {" · "}
+                  <a
+                    href={`tel:${card.telefone}`}
+                    className="text-marca-700 underline"
+                  >
+                    {card.telefone}
+                  </a>
+                </>
+              ) : null}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1">
+              <Etiqueta tom="bg-slate-100 text-slate-600">
+                {COLUNAS.find((c) => c.etapa === card.etapa)?.rotulo ??
+                  card.etapa}
+              </Etiqueta>
+              <EtiquetaPrazo card={card} />
+              <Etiqueta tom="bg-slate-100 text-slate-600">
+                {`${card.pecas} peca${card.pecas > 1 ? "s" : ""}`}
+              </Etiqueta>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={aoFechar}
+            className="rounded-lg px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-100"
+          >
+            fechar
+          </button>
+        </div>
+
+        {card.observacoes ? (
+          <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {card.observacoes}
+          </p>
+        ) : null}
+
+        <ul className="mt-4 space-y-3">
+          {card.itens.map((item, i) => (
+            <li
+              key={item.id}
+              className="flex gap-3 rounded-xl bg-slate-50 p-3"
+            >
+              <MiniaturaArte
+                url={item.arteUrl}
+                visualizavel={item.arteVisualizavel}
+                extensao={item.arteExtensao}
+                nome={item.arteNome}
+                className="h-24 w-24"
+              />
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium">
+                    {item.quantidade}x {item.arteNome}
+                  </span>
+                  {item.arteStatus !== "APROVADA" ? (
+                    <Etiqueta tom="bg-amber-100 text-amber-800">
+                      arte nao aprovada
+                    </Etiqueta>
+                  ) : null}
+                </div>
+                <p className="mt-0.5 text-slate-700">{item.produto}</p>
+                <p className="mt-0.5 text-slate-500">
+                  {rotuloTecnica(item.tecnica)} ·{" "}
+                  {ROTULO_POSICAO[item.posicao] ?? item.posicao} ·{" "}
+                  {item.medida}
+                </p>
+                {item.arteUrl ? (
+                  <a
+                    href={item.arteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block text-xs text-marca-700 underline"
+                  >
+                    abrir arquivo da arte
+                  </a>
+                ) : null}
+              </div>
+              <span className="text-xs text-slate-400">#{i + 1}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex items-center gap-2">
+          <Link
+            href={`/pedidos/${card.pedidoId}`}
+            className="rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-marca-700"
+          >
+            Abrir pedido completo
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
@@ -116,11 +339,13 @@ function Coluna({
   rotulo,
   dica,
   cards,
+  aoExpandir,
 }: {
   etapa: EtapaProducao;
   rotulo: string;
   dica: string;
   cards: CardOP[];
+  aoExpandir: (card: CardOP) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: etapa });
 
@@ -143,7 +368,7 @@ function Coluna({
         }`}
       >
         {cards.map((c) => (
-          <Card key={c.id} card={c} />
+          <Card key={c.id} card={c} aoExpandir={() => aoExpandir(c)} />
         ))}
         {cards.length === 0 ? (
           <p className="px-1 py-4 text-center text-xs text-slate-400">vazio</p>
@@ -156,6 +381,7 @@ function Coluna({
 export function Quadro({ cards }: { cards: CardOP[] }) {
   const [, iniciarTransicao] = useTransition();
   const [arrastando, setArrastando] = useState<CardOP | null>(null);
+  const [detalhe, setDetalhe] = useState<CardOP | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
   const [otimista, aplicarOtimista] = useOptimistic(
@@ -203,7 +429,10 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
   return (
     <>
       {erro ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {erro}
         </p>
       ) : null}
@@ -222,6 +451,7 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
               rotulo={col.rotulo}
               dica={col.dica}
               cards={otimista.filter((c) => c.etapa === col.etapa)}
+              aoExpandir={setDetalhe}
             />
           ))}
         </div>
@@ -234,6 +464,10 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {detalhe ? (
+        <PainelDetalhe card={detalhe} aoFechar={() => setDetalhe(null)} />
+      ) : null}
     </>
   );
 }

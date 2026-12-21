@@ -1,6 +1,12 @@
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { paraNumero } from "@/lib/dominio";
+import {
+  arteEhVisualizavel,
+  extensaoArte,
+  urlsAssinadasArtes,
+} from "@/lib/supabase/admin";
+import { MiniaturaArte } from "@/components/miniatura-arte";
 import { Tabela, Titulo, Vazio } from "@/components/ui";
 import { FormularioArte } from "./formulario";
 import { mudarStatusArte } from "./actions";
@@ -34,6 +40,7 @@ export default async function ArtesPage() {
         nome: true,
         status: true,
         arquivoNome: true,
+        arquivoPath: true,
         larguraCm: true,
         alturaCm: true,
         tecnicasCompativeis: true,
@@ -47,6 +54,9 @@ export default async function ArtesPage() {
     }),
   ]);
 
+  // Uma chamada so para todas as artes da lista.
+  const urls = await urlsAssinadasArtes(artes.map((a) => a.arquivoPath));
+
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <Titulo descricao="So arte APROVADA pode entrar em producao. O pedido fica travado em 'Aguardando arte' ate aprovar.">
@@ -56,18 +66,32 @@ export default async function ArtesPage() {
       <FormularioArte clientes={clientes} />
 
       {artes.length === 0 ? (
-        <Vazio>Nenhuma arte enviada ainda.</Vazio>
+        <Vazio criatura="dragao">
+          Nenhuma arte enviada ainda. Use o formulario acima para subir a
+          primeira.
+        </Vazio>
       ) : (
         <Tabela
           colunas={["Arte", "Cliente", "Medida", "Tecnicas", "Status"]}
         >
           {artes.map((a) => (
             <tr key={a.id} className="hover:bg-slate-50">
-              <td className="px-4 py-2 font-medium">
-                {a.nome}
-                <span className="block truncate text-xs font-normal text-slate-500">
-                  {a.arquivoNome}
-                </span>
+              <td className="px-4 py-2">
+                <div className="flex items-center gap-2.5">
+                  <MiniaturaArte
+                    url={urls.get(a.arquivoPath) ?? null}
+                    visualizavel={arteEhVisualizavel(a.arquivoNome)}
+                    extensao={extensaoArte(a.arquivoNome)}
+                    nome={a.nome}
+                    className="h-11 w-11"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{a.nome}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      {a.arquivoNome}
+                    </p>
+                  </div>
+                </div>
               </td>
               <td className="px-4 py-2 text-slate-600">
                 {a.cliente?.nome ?? "Catalogo"}
