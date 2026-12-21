@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1e1b4b"/>
+  <g>
+    <!-- ===== pescoco (antes dos espinhos, para eles encostarem) ===== -->
+    <polygon points="112,194 156,268 120,364" fill="#4338ca"/>
+    <polygon points="112,194 120,364 64,308" fill="#312e81"/>
+    <polygon points="64,308 120,364 94,376" fill="#3730a3"/>
+
+    <!-- ===== crista: base dentro do pescoco, ponta para fora ===== -->
+    <polygon points="106,204 98,238 56,212" fill="#818cf8"/>
+    <polygon points="96,246 86,280 44,254" fill="#6366f1"/>
+    <polygon points="84,288 74,318 32,296" fill="#818cf8"/>
+    <polygon points="72,326 66,350 30,338" fill="#6366f1"/>
+
+    <!-- ===== chifres: espessura perpendicular ao eixo ===== -->
+    <!-- chifre maior -->
+    <polygon points="132,164 84,106 34,50 100,84 168,116" fill="#4f46e5"/>
+    <polygon points="132,164 100,84 168,116" fill="#3730a3"/>
+    <!-- chifre menor -->
+    <polygon points="114,201 72,165 30,130 82,145 136,159" fill="#6366f1"/>
+    <polygon points="114,201 82,145 136,159" fill="#4338ca"/>
+
+    <!-- ===== calota craniana ===== -->
+    <polygon points="126,158 176,128 220,160" fill="#6366f1"/>
+    <polygon points="126,158 220,160 198,186" fill="#4f46e5"/>
+    <polygon points="126,158 198,186 112,194" fill="#3730a3"/>
+
+    <!-- ===== maxilar superior ===== -->
+    <polygon points="220,160 302,176 350,198" fill="#6366f1"/>
+    <polygon points="220,160 350,198 332,208" fill="#a5b4fc"/>
+    <polygon points="220,160 332,208 228,198" fill="#4f46e5"/>
+    <polygon points="318,192 334,196 322,202" fill="#1e1b4b"/>
+
+    <!-- arco superciliar -->
+    <polygon points="194,168 240,160 232,190" fill="#818cf8"/>
+
+    <!-- ===== boca aberta ===== -->
+    <polygon points="228,198 332,208 302,238 224,228" fill="#120d30"/>
+    <polygon points="250,200 260,200 254,216" fill="#eef2ff"/>
+    <polygon points="278,203 288,204 282,220" fill="#eef2ff"/>
+    <polygon points="306,207 316,208 310,222" fill="#eef2ff"/>
+    <polygon points="264,232 274,233 268,218" fill="#c7d2fe"/>
+    <polygon points="292,237 302,238 296,223" fill="#c7d2fe"/>
+
+    <!-- ===== mandibula inferior ===== -->
+    <polygon points="224,228 302,238 340,244" fill="#4f46e5"/>
+    <polygon points="224,228 340,244 304,260" fill="#3730a3"/>
+    <polygon points="224,228 304,260 214,252" fill="#4338ca"/>
+    <polygon points="214,252 254,256 228,278" fill="#312e81"/>
+
+    <!-- ===== olho ===== -->
+    <polygon points="198,176 236,182 204,202" fill="#120d30"/>
+    <polygon points="204,181 229,186 207,197" fill="#fbbf24"/>
+    <polygon points="214,184 223,188 213,194" fill="#120d30"/>
+
+    <!-- ===== bochecha ===== -->
+    <polygon points="112,194 198,186 214,252" fill="#4338ca"/>
+    <polygon points="112,194 214,252 156,268" fill="#3730a3"/>
+  </g>
+</svg>

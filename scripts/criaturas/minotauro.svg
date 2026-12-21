@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1e1b4b"/>
+  <g>
+    <!-- ===== chifre esquerdo: base larga no cranio, ponta fina para cima ===== -->
+    <polygon points="118,152 60,138 18,86 64,106 124,124" fill="#0d9488"/>
+    <polygon points="118,152 64,106 124,124" fill="#115e59"/>
+    <!-- ===== chifre direito ===== -->
+    <polygon points="282,152 340,138 382,86 336,106 276,124" fill="#14b8a6"/>
+    <polygon points="282,152 336,106 276,124" fill="#0f766e"/>
+
+    <!-- ===== calota craniana ===== -->
+    <polygon points="124,126 200,104 276,126" fill="#14b8a6"/>
+    <polygon points="124,126 276,126 200,172" fill="#0d9488"/>
+
+    <!-- ===== laterais do cranio ===== -->
+    <polygon points="124,126 200,172 132,212" fill="#0f766e"/>
+    <polygon points="276,126 268,212 200,172" fill="#115e59"/>
+
+    <!-- ===== orelhas ===== -->
+    <polygon points="126,162 78,180 124,196" fill="#0d9488"/>
+    <polygon points="274,162 322,180 276,196" fill="#14b8a6"/>
+
+    <!-- ===== olhos: encaixe escuro + brilho ===== -->
+    <polygon points="140,178 182,186 142,204" fill="#042f2e"/>
+    <polygon points="260,178 218,186 258,204" fill="#042f2e"/>
+    <polygon points="148,186 174,190 150,198" fill="#fbbf24"/>
+    <polygon points="252,186 226,190 250,198" fill="#fbbf24"/>
+    <polygon points="158,188 168,191 159,195" fill="#042f2e"/>
+    <polygon points="242,188 232,191 241,195" fill="#042f2e"/>
+
+    <!-- ===== testa entre os olhos ===== -->
+    <polygon points="200,172 182,186 200,214 218,186" fill="#2dd4bf"/>
+
+    <!-- ===== focinho ===== -->
+    <polygon points="132,212 268,212 252,276 148,276" fill="#0d9488"/>
+    <polygon points="148,276 252,276 200,300" fill="#0f766e"/>
+    <polygon points="160,222 240,222 232,262 168,262" fill="#2dd4bf"/>
+
+    <!-- narinas -->
+    <polygon points="178,236 196,240 178,250" fill="#042f2e"/>
+    <polygon points="222,236 204,240 222,250" fill="#042f2e"/>
+
+    <!-- boca -->
+    <polygon points="176,266 224,266 200,282" fill="#042f2e"/>
+
+    <!-- ===== argola no nariz ===== -->
+    <polygon points="186,290 214,290 210,300 190,300" fill="#fbbf24"/>
+    <polygon points="190,300 210,300 206,312 194,312" fill="#f59e0b"/>
+  </g>
+</svg>

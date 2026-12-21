@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1e1b4b"/>
+  <g>
+    <!-- ===== cauda: penas longas afuniladas ===== -->
+    <polygon points="192,282 206,282 196,392 176,352" fill="#b45309"/>
+    <polygon points="200,284 216,286 246,380 216,356" fill="#d97706"/>
+    <polygon points="186,284 198,284 152,374 158,334" fill="#92400e"/>
+
+    <!-- ===== asa esquerda: leque de penas ===== -->
+    <polygon points="190,206 120,118 54,62 108,150" fill="#f59e0b"/>
+    <polygon points="190,206 108,150 44,118 96,180" fill="#d97706"/>
+    <polygon points="190,206 96,180 34,176 110,214" fill="#b45309"/>
+    <polygon points="190,206 120,118 146,186" fill="#fbbf24"/>
+
+    <!-- ===== asa direita ===== -->
+    <polygon points="222,206 292,112 358,58 304,148" fill="#fbbf24"/>
+    <polygon points="222,206 304,148 368,116 316,180" fill="#f59e0b"/>
+    <polygon points="222,206 316,180 376,178 300,214" fill="#d97706"/>
+    <polygon points="222,206 292,112 266,184" fill="#fcd34d"/>
+
+    <!-- ===== corpo ===== -->
+    <polygon points="206,156 232,214 206,292 182,214" fill="#f59e0b"/>
+    <polygon points="206,156 232,214 206,292" fill="#d97706"/>
+    <polygon points="206,200 224,232 206,268 192,232" fill="#fbbf24"/>
+
+    <!-- ===== pescoco e cabeca ===== -->
+    <polygon points="200,160 216,158 224,124 206,130" fill="#fbbf24"/>
+    <polygon points="206,130 224,124 234,142 212,146" fill="#fcd34d"/>
+    <!-- crista -->
+    <polygon points="212,124 222,96 230,122" fill="#f59e0b"/>
+    <polygon points="222,120 238,100 236,124" fill="#fbbf24"/>
+    <!-- bico apontando para a direita -->
+    <polygon points="232,132 268,140 230,146" fill="#fb923c"/>
+    <!-- olho -->
+    <polygon points="216,130 228,133 218,139" fill="#1e1b4b"/>
+  </g>
+</svg>

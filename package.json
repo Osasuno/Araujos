@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "icones": "node scripts/gerar-icones.mjs",
-    "smoke": "tsx scripts/smoke-consultas.ts"
+    "smoke": "tsx scripts/smoke-consultas.ts",
+    "criaturas": "node scripts/gerar-criaturas.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
