@@ -34,6 +34,28 @@ npm run dev
 | `npm run db:deploy` | aplica migrations pendentes (produção) |
 | `npm run db:seed` | popula dados de partida |
 | `npm run db:studio` | Prisma Studio |
+| `npm run smoke` | roda a consulta de cada tela contra o banco real |
+| `npm run icones` | regenera os ícones do PWA |
+
+## Por que existe o `npm run smoke`
+
+`next build` compila e checa tipos, mas **não executa** a consulta de uma
+página dinâmica: ela só roda quando alguém logado abre a tela. Sondar as rotas
+por HTTP também não resolve, porque sem sessão elas respondem 307 antes de
+tocar o banco.
+
+Esse buraco já custou um 500 em produção: o painel contava estoque com
+`$queryRaw` usando `saldo_minimo`, enquanto a coluna gerada pelo Prisma é
+`saldoMinimo`. Compilou, passou no typecheck, passou na sondagem HTTP, quebrou
+no primeiro login.
+
+`npm run smoke` roda a consulta de cada tela contra o banco de verdade. Rode
+antes de qualquer deploy que mexa em query ou em schema.
+
+`/api/health` verifica a conexão com o banco em produção e não expõe nada
+sensível. O health check do Render aponta para `/login`, não para ele, de
+propósito: uma instabilidade do banco derrubaria e reiniciaria o serviço inteiro
+em vez de só degradar a leitura.
 
 ## Decisões que não são óbvias
 
