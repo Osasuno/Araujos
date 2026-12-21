@@ -82,8 +82,10 @@ export default async function PedidosPage({ searchParams }: PageProps<"/pedidos"
       ) : null}
 
       {pedidos.length === 0 ? (
-        <Vazio>
-          {filtro ? "Nenhum pedido atrasado." : "Nenhum pedido ainda."}
+        <Vazio criatura="dragao">
+          {filtro
+            ? "Nenhum pedido atrasado."
+            : "Nenhum pedido ainda. Use o botao acima para registrar a primeira encomenda."}
         </Vazio>
       ) : (
         <Tabela
@@ -101,7 +103,12 @@ export default async function PedidosPage({ searchParams }: PageProps<"/pedidos"
             return (
               <tr key={p.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2 font-semibold tabular-nums">
-                  {p.numero}
+                  <Link
+                    href={`/pedidos/${p.id}`}
+                    className="text-marca-700 hover:underline"
+                  >
+                    {p.numero}
+                  </Link>
                 </td>
                 <td className="px-4 py-2">{p.cliente.nome}</td>
                 <td className="px-4 py-2 tabular-nums text-slate-600">

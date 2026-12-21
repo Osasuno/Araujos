@@ -1,43 +1,29 @@
-import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, paraNumero, MIN_POLIESTER_SUBLIMACAO } from "@/lib/dominio";
 import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
-
-const EsquemaEstoque = z.object({
-  id: z.uuid(),
-  qtdEstoque: z.coerce.number().int().min(0),
-});
-
-async function ajustarEstoque(formData: FormData) {
-  "use server";
-  await exigirPapel("DONO", "ESTAMPADOR");
-
-  const { id, qtdEstoque } = EsquemaEstoque.parse(
-    Object.fromEntries(formData),
-  );
-
-  await prisma.blank.update({ where: { id }, data: { qtdEstoque } });
-  revalidatePath("/blanks");
-  revalidatePath("/");
-}
+import { FormularioBlank } from "./formulario";
+import { alternarAtivoBlank } from "./actions";
 
 export default async function BlanksPage() {
   await exigirPapel("DONO", "ESTAMPADOR");
 
   const blanks = await prisma.blank.findMany({
-    where: { ativo: true },
-    orderBy: [{ modelo: "asc" }, { cor: "asc" }, { custoUnit: "asc" }],
+    orderBy: [{ ativo: "desc" }, { modelo: "asc" }, { cor: "asc" }, { tamanho: "asc" }],
   });
 
-  const abaixoMinimo = blanks.filter((b) => b.qtdEstoque <= b.estoqueMinimo);
+  const abaixoMinimo = blanks.filter(
+    (b) => b.ativo && b.qtdEstoque <= b.estoqueMinimo,
+  );
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="Pecas cruas. A composicao e a cor definem se a peca aceita sublimacao.">
+      <Titulo descricao="Pecas cruas: camiseta, caneca, almofada, o que for. A composicao e o tom da cor definem se aceita sublimacao.">
         Pecas em branco
       </Titulo>
+
+      <FormularioBlank />
 
       {abaixoMinimo.length > 0 ? (
         <Alerta tom="aviso">
@@ -47,10 +33,12 @@ export default async function BlanksPage() {
       ) : null}
 
       {blanks.length === 0 ? (
-        <Vazio>Nenhuma peca cadastrada. Rode `npm run db:seed`.</Vazio>
+        <Vazio criatura="minotauro">
+          Nenhuma peca cadastrada. Use o botao acima para criar a primeira.
+        </Vazio>
       ) : (
         <Tabela
-          colunas={["Modelo", "Cor", "Tam.", "Custo", "Sublima?", "Estoque"]}
+          colunas={["Modelo", "Cor", "Tam.", "Custo", "Sublima?", "Estoque", ""]}
         >
           {blanks.map((b) => {
             const sublima =
@@ -58,14 +46,23 @@ export default async function BlanksPage() {
             const baixo = b.qtdEstoque <= b.estoqueMinimo;
 
             return (
-              <tr key={b.id} className="hover:bg-slate-50">
+              <tr
+                key={b.id}
+                className={`hover:bg-slate-50 ${b.ativo ? "" : "opacity-50"}`}
+              >
                 <td className="px-4 py-2 font-medium">
                   {b.modelo}
                   <span className="block text-xs font-normal text-slate-500">
                     {b.composicao}
+                    {b.ativo ? "" : " · inativa"}
                   </span>
                 </td>
-                <td className="px-4 py-2 text-slate-600">{b.cor}</td>
+                <td className="px-4 py-2 text-slate-600">
+                  {b.cor}
+                  <span className="block text-[11px] text-slate-400">
+                    {b.corClara ? "clara" : "escura"}
+                  </span>
+                </td>
                 <td className="px-4 py-2 text-slate-600">{b.tamanho}</td>
                 <td className="px-4 py-2 tabular-nums">
                   {formatarBRL(paraNumero(b.custoUnit))}
@@ -82,28 +79,33 @@ export default async function BlanksPage() {
                   </span>
                 </td>
                 <td className="px-4 py-2">
-                  <form action={ajustarEstoque} className="flex gap-1.5">
-                    <input type="hidden" name="id" value={b.id} />
-                    <input
-                      name="qtdEstoque"
-                      type="number"
-                      min="0"
-                      defaultValue={b.qtdEstoque}
-                      aria-label={`Estoque de ${b.modelo} ${b.cor} ${b.tamanho}`}
-                      className={`w-16 rounded border px-2 py-1 text-sm tabular-nums ${
-                        baixo ? "border-amber-400 bg-amber-50" : "border-slate-300"
-                      }`}
-                    />
-                    <button
-                      type="submit"
-                      className="rounded border border-slate-300 px-2 text-xs text-slate-600 hover:bg-slate-100"
-                    >
-                      ok
-                    </button>
-                  </form>
-                  <span className="mt-0.5 block text-[11px] text-slate-400">
+                  <span
+                    className={`tabular-nums ${baixo && b.ativo ? "font-semibold text-amber-700" : ""}`}
+                  >
+                    {b.qtdEstoque}
+                  </span>
+                  <span className="block text-[11px] text-slate-400">
                     min {b.estoqueMinimo}
                   </span>
+                </td>
+                <td className="px-4 py-2">
+                  <div className="flex items-center gap-1">
+                    <Link
+                      href={`/blanks/${b.id}`}
+                      className="rounded px-2 py-1 text-xs text-marca-700 hover:bg-marca-50"
+                    >
+                      editar
+                    </Link>
+                    <form action={alternarAtivoBlank}>
+                      <input type="hidden" name="id" value={b.id} />
+                      <button
+                        type="submit"
+                        className="rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+                      >
+                        {b.ativo ? "inativar" : "reativar"}
+                      </button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             );

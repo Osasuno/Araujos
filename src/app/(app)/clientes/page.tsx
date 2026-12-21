@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Tabela, Titulo, Vazio } from "@/components/ui";
 import { FormularioCliente } from "./formulario";
+import { alternarAtivoCliente } from "./actions";
 
 const ROTULO_CANAL: Record<string, string> = {
   WHATSAPP: "WhatsApp",
@@ -17,8 +19,7 @@ export default async function ClientesPage() {
   await exigirPapel("DONO", "MARKETING");
 
   const clientes = await prisma.cliente.findMany({
-    where: { ativo: true },
-    orderBy: { nome: "asc" },
+    orderBy: [{ ativo: "desc" }, { nome: "asc" }],
     select: {
       id: true,
       nome: true,
@@ -26,6 +27,7 @@ export default async function ClientesPage() {
       cidade: true,
       uf: true,
       canalOrigem: true,
+      ativo: true,
       _count: { select: { pedidos: true } },
     },
   });
@@ -39,13 +41,29 @@ export default async function ClientesPage() {
       <FormularioCliente />
 
       {clientes.length === 0 ? (
-        <Vazio>Nenhum cliente cadastrado ainda.</Vazio>
+        <Vazio criatura="fenix">
+          Nenhum cliente cadastrado. Use o botao acima para criar o primeiro.
+        </Vazio>
       ) : (
-        <Tabela colunas={["Nome", "Contato", "Cidade", "Canal", "Pedidos"]}>
+        <Tabela
+          colunas={["Nome", "Contato", "Cidade", "Canal", "Pedidos", ""]}
+        >
           {clientes.map((c) => (
-            <tr key={c.id} className="hover:bg-slate-50">
-              <td className="px-4 py-2.5 font-medium">{c.nome}</td>
-              <td className="px-4 py-2.5 text-slate-600">{c.telefone ?? "--"}</td>
+            <tr
+              key={c.id}
+              className={`hover:bg-slate-50 ${c.ativo ? "" : "opacity-50"}`}
+            >
+              <td className="px-4 py-2.5 font-medium">
+                {c.nome}
+                {c.ativo ? null : (
+                  <span className="block text-xs font-normal text-slate-500">
+                    inativo
+                  </span>
+                )}
+              </td>
+              <td className="px-4 py-2.5 text-slate-600">
+                {c.telefone ?? "--"}
+              </td>
               <td className="px-4 py-2.5 text-slate-600">
                 {c.cidade ? `${c.cidade}${c.uf ? `/${c.uf}` : ""}` : "--"}
               </td>
@@ -53,6 +71,25 @@ export default async function ClientesPage() {
                 {ROTULO_CANAL[c.canalOrigem] ?? c.canalOrigem}
               </td>
               <td className="px-4 py-2.5 tabular-nums">{c._count.pedidos}</td>
+              <td className="px-4 py-2.5">
+                <div className="flex items-center gap-1">
+                  <Link
+                    href={`/clientes/${c.id}`}
+                    className="rounded px-2 py-1 text-xs text-marca-700 hover:bg-marca-50"
+                  >
+                    editar
+                  </Link>
+                  <form action={alternarAtivoCliente}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button
+                      type="submit"
+                      className="rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+                    >
+                      {c.ativo ? "inativar" : "reativar"}
+                    </button>
+                  </form>
+                </div>
+              </td>
             </tr>
           ))}
         </Tabela>

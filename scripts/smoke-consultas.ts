@@ -252,6 +252,65 @@ const consultas: { tela: string; executar: () => Promise<unknown> }[] = [
     tela: "custos: configuracao",
     executar: () => prisma.configuracaoCusto.findUnique({ where: { id: 1 } }),
   },
+  // As telas de detalhe usam findUnique por id. Aqui usamos findFirst com o
+  // MESMO include/select: o que importa e exercitar os joins e os nomes de
+  // coluna, nao achar um registro especifico.
+  {
+    tela: "peca: detalhe",
+    executar: () =>
+      prisma.blank.findFirst({ include: { _count: { select: { itens: true } } } }),
+  },
+  {
+    tela: "cliente: detalhe",
+    executar: () =>
+      prisma.cliente.findFirst({
+        include: {
+          pedidos: {
+            orderBy: { numero: "desc" },
+            take: 10,
+            select: {
+              id: true,
+              numero: true,
+              status: true,
+              dataPedido: true,
+              valorTotal: true,
+            },
+          },
+        },
+      }),
+  },
+  {
+    tela: "insumo: detalhe + movimentos",
+    executar: () =>
+      prisma.insumo.findFirst({
+        include: {
+          movimentos: {
+            orderBy: { criadoEm: "desc" },
+            take: 20,
+            select: {
+              id: true,
+              tipo: true,
+              quantidade: true,
+              custoTotal: true,
+              criadoEm: true,
+              observacoes: true,
+              criadoPor: { select: { nome: true } },
+            },
+          },
+        },
+      }),
+  },
+  {
+    tela: "pedido: detalhe + itens",
+    executar: () =>
+      prisma.pedido.findFirst({
+        include: {
+          cliente: { select: { id: true, nome: true, telefone: true } },
+          itens: { orderBy: { id: "asc" }, include: { arte: true, blank: true } },
+          ordens: { select: { id: true, etapa: true } },
+        },
+      }),
+  },
 ];
 
 async function main() {

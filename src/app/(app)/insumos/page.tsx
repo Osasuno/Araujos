@@ -1,9 +1,10 @@
-import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import Link from "next/link";
 import { exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, paraNumero } from "@/lib/dominio";
 import { Alerta, Tabela, Titulo, Vazio } from "@/components/ui";
+import { FormularioInsumo } from "./formulario";
+import { alternarAtivoInsumo, registrarEntrada } from "./actions";
 
 const ROTULO_TIPO: Record<string, string> = {
   FILME_DTF: "Filme DTF",
@@ -14,58 +15,15 @@ const ROTULO_TIPO: Record<string, string> = {
   OUTRO: "Outro",
 };
 
-const EsquemaEntrada = z.object({
-  insumoId: z.uuid(),
-  quantidade: z.coerce.number().positive("Quantidade deve ser maior que zero."),
-});
-
-/** Entrada de compra: soma no saldo e registra o movimento para auditoria. */
-async function registrarEntrada(formData: FormData) {
-  "use server";
-  const usuario = await exigirPapel("DONO", "ESTAMPADOR");
-
-  const { insumoId, quantidade } = EsquemaEntrada.parse(
-    Object.fromEntries(formData),
-  );
-
-  const insumo = await prisma.insumo.findUniqueOrThrow({
-    where: { id: insumoId },
-    select: { custoUnit: true },
-  });
-
-  const custoTotal = paraNumero(insumo.custoUnit) * quantidade;
-
-  await prisma.$transaction([
-    prisma.insumo.update({
-      where: { id: insumoId },
-      data: { saldo: { increment: quantidade } },
-    }),
-    prisma.movimentoInsumo.create({
-      data: {
-        insumoId,
-        tipo: "ENTRADA",
-        quantidade: String(quantidade),
-        custoTotal: custoTotal.toFixed(2),
-        criadoPorId: usuario.id,
-        observacoes: "Entrada manual",
-      },
-    }),
-  ]);
-
-  revalidatePath("/insumos");
-  revalidatePath("/");
-}
-
 export default async function InsumosPage() {
   await exigirPapel("DONO", "ESTAMPADOR");
 
   const insumos = await prisma.insumo.findMany({
-    where: { ativo: true },
-    orderBy: [{ tipo: "asc" }, { nome: "asc" }],
+    orderBy: [{ ativo: "desc" }, { tipo: "asc" }, { nome: "asc" }],
   });
 
   const baixos = insumos.filter(
-    (i) => paraNumero(i.saldo) <= paraNumero(i.saldoMinimo),
+    (i) => i.ativo && paraNumero(i.saldo) <= paraNumero(i.saldoMinimo),
   );
 
   return (
@@ -74,30 +32,44 @@ export default async function InsumosPage() {
         Insumos
       </Titulo>
 
+      <FormularioInsumo />
+
       {baixos.length > 0 ? (
-        <Alerta tom="aviso">
-          Repor: {baixos.map((i) => i.nome).join(", ")}.
-        </Alerta>
+        <Alerta tom="aviso">Repor: {baixos.map((i) => i.nome).join(", ")}.</Alerta>
       ) : null}
 
       {insumos.length === 0 ? (
-        <Vazio>Nenhum insumo cadastrado. Rode `npm run db:seed`.</Vazio>
+        <Vazio criatura="kraken">
+          Nenhum insumo cadastrado. Use o botao acima para criar o primeiro.
+        </Vazio>
       ) : (
-        <Tabela colunas={["Insumo", "Tipo", "Saldo", "Custo unit.", "Entrada"]}>
+        <Tabela
+          colunas={["Insumo", "Tipo", "Saldo", "Custo unit.", "Entrada", ""]}
+        >
           {insumos.map((i) => {
             const saldo = paraNumero(i.saldo);
             const minimo = paraNumero(i.saldoMinimo);
             const baixo = saldo <= minimo;
 
             return (
-              <tr key={i.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2 font-medium">{i.nome}</td>
+              <tr
+                key={i.id}
+                className={`hover:bg-slate-50 ${i.ativo ? "" : "opacity-50"}`}
+              >
+                <td className="px-4 py-2 font-medium">
+                  {i.nome}
+                  {i.ativo ? null : (
+                    <span className="block text-xs font-normal text-slate-500">
+                      inativo
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-2 text-slate-600">
                   {ROTULO_TIPO[i.tipo] ?? i.tipo}
                 </td>
                 <td className="px-4 py-2">
                   <span
-                    className={`tabular-nums ${baixo ? "font-semibold text-amber-700" : ""}`}
+                    className={`tabular-nums ${baixo && i.ativo ? "font-semibold text-amber-700" : ""}`}
                   >
                     {saldo.toLocaleString("pt-BR")} {i.unidade}
                   </span>
@@ -127,6 +99,25 @@ export default async function InsumosPage() {
                       somar
                     </button>
                   </form>
+                </td>
+                <td className="px-4 py-2">
+                  <div className="flex items-center gap-1">
+                    <Link
+                      href={`/insumos/${i.id}`}
+                      className="rounded px-2 py-1 text-xs text-marca-700 hover:bg-marca-50"
+                    >
+                      editar
+                    </Link>
+                    <form action={alternarAtivoInsumo}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <button
+                        type="submit"
+                        className="rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+                      >
+                        {i.ativo ? "inativar" : "reativar"}
+                      </button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             );
