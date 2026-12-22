@@ -10,23 +10,51 @@ export const COLUNAS: { etapa: EtapaProducao; rotulo: string; dica: string }[] =
     {
       etapa: "AGUARDANDO_ARTE",
       rotulo: "Aguardando arte",
-      dica: "arte ainda nao aprovada pelo cliente",
+      dica: "arte ainda não aprovada pelo cliente",
     },
     {
       etapa: "ARTE_APROVADA",
       rotulo: "Fila",
-      dica: "pronto para entrar na maquina",
+      dica: "pronto para entrar na máquina",
     },
     {
       etapa: "IMPRESSAO",
-      rotulo: "Impressao",
-      dica: "filme (DTF) ou papel (sublimacao)",
+      rotulo: "Impressão",
+      dica: "filme (DTF) ou papel (sublimação)",
     },
-    { etapa: "PRENSAGEM", rotulo: "Prensagem", dica: "aplicacao na peca" },
-    { etapa: "CONFERENCIA", rotulo: "Conferencia", dica: "qualidade e acabamento" },
-    { etapa: "PRONTO", rotulo: "Pronto", dica: "embalado, aguardando saida" },
-    { etapa: "ENTREGUE", rotulo: "Entregue", dica: "baixa concluida" },
+    { etapa: "PRENSAGEM", rotulo: "Prensagem", dica: "aplicação na peça" },
+    { etapa: "CONFERENCIA", rotulo: "Conferência", dica: "qualidade e acabamento" },
+    { etapa: "PRONTO", rotulo: "Pronto", dica: "embalado, aguardando saída" },
+    { etapa: "ENTREGUE", rotulo: "Entregue", dica: "baixa concluída" },
   ];
+
+/**
+ * Proxima etapa na ordem do quadro, ou null se ja for a ultima.
+ *
+ * Existe para o card ter um botao de avancar: arrastar entre sete colunas com
+ * rolagem horizontal numa tela de celular e justamente o que o estampador faz
+ * o dia todo, e e onde o arraste funciona pior.
+ */
+export function proximaEtapa(atual: EtapaProducao): EtapaProducao | null {
+  const i = COLUNAS.findIndex((c) => c.etapa === atual);
+  return i >= 0 && i < COLUNAS.length - 1 ? COLUNAS[i + 1].etapa : null;
+}
+
+/** Numero so com digitos, no formato que o wa.me espera (55 + DDD + numero). */
+export function linkWhatsApp(telefone: string | null): string | null {
+  if (!telefone) return null;
+  const digitos = telefone.replace(/\D/g, "");
+  if (digitos.length < 10) return null;
+  const comPais = digitos.startsWith("55") ? digitos : `55${digitos}`;
+  return `https://wa.me/${comPais}`;
+}
+
+/** Link de rota no mapa, que e o que o entregador realmente usa. */
+export function linkMapa(partes: (string | null | undefined)[]): string | null {
+  const endereco = partes.filter(Boolean).join(", ").trim();
+  if (endereco.length < 4) return null;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(endereco)}`;
+}
 
 /** Colunas do quadro livre, usado para organizacao da equipe. */
 export const COLUNAS_TAREFA: {
@@ -34,11 +62,11 @@ export const COLUNAS_TAREFA: {
   rotulo: string;
   dica: string;
 }[] = [
-  { coluna: "BACKLOG", rotulo: "Backlog", dica: "anotado, ainda nao priorizado" },
+  { coluna: "BACKLOG", rotulo: "Backlog", dica: "anotado, ainda não priorizado" },
   { coluna: "A_FAZER", rotulo: "A fazer", dica: "entra nesta semana" },
-  { coluna: "FAZENDO", rotulo: "Fazendo", dica: "alguem esta tocando agora" },
-  { coluna: "TRAVADA", rotulo: "Travada", dica: "esperando terceiro ou decisao" },
-  { coluna: "FEITA", rotulo: "Feita", dica: "concluida" },
+  { coluna: "FAZENDO", rotulo: "Fazendo", dica: "alguém está mexendo agora" },
+  { coluna: "TRAVADA", rotulo: "Travada", dica: "esperando terceiro ou decisão" },
+  { coluna: "FEITA", rotulo: "Feita", dica: "concluída" },
 ];
 
 export const ROTULO_PRIORIDADE: Record<Prioridade, string> = {

@@ -90,7 +90,7 @@ export default async function PedidosPage({
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <Titulo
-        descricao="Toda peca nasce aqui. Confirmar o pedido ja cria o card na producao."
+        descricao="Toda peça nasce aqui. Confirmar o pedido já cria o card na produção."
         acao={
           <Link
             href="/pedidos/novo"
@@ -110,7 +110,7 @@ export default async function PedidosPage({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Busca placeholder="Numero, cliente ou observacao" rotulo="Buscar pedido" />
+        <Busca placeholder="Número, cliente ou observação" rotulo="Buscar pedido" />
         <FiltroSelecao
           parametro="status"
           rotulo="Filtrar por status"
@@ -130,7 +130,7 @@ export default async function PedidosPage({
       </div>
 
       {filtro === "atrasados" ? (
-        <Alerta tom="aviso">Mostrando so pedidos com prazo vencido.</Alerta>
+        <Alerta tom="aviso">Mostrando só pedidos com prazo vencido.</Alerta>
       ) : null}
 
       {pedidos.length === 0 ? (

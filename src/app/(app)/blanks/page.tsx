@@ -36,15 +36,15 @@ export default async function BlanksPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="Pecas cruas: camiseta, caneca, almofada, o que for. A composicao e o tom da cor definem se aceita sublimacao.">
-        Pecas em branco
+      <Titulo descricao="Peças cruas: camiseta, caneca, almofada, o que for. A composicao e o tom da cor definem se aceita sublimação.">
+        Peças em branco
       </Titulo>
 
       <FormularioBlank />
 
       <Busca
         placeholder="Modelo, cor, tamanho ou composicao"
-        rotulo="Buscar peca"
+        rotulo="Buscar peça"
       />
 
       {abaixoMinimo.length > 0 ? (

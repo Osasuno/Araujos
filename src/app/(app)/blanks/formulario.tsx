@@ -49,7 +49,7 @@ export function FormularioBlank({
   if (!aberto) {
     return (
       <Botao type="button" onClick={() => setAberto(true)}>
-        + Nova peca
+        + Nova peça
       </Botao>
     );
   }
@@ -66,7 +66,7 @@ export function FormularioBlank({
             required
             maxLength={120}
             defaultValue={blank?.modelo ?? ""}
-            dica="Ex.: Caneca Ceramica 325ml, Almofada 40x40"
+            dica="Ex.: Caneca Cerâmica 325ml, Almofada 40x40"
           />
           <Campo
             rotulo="Composicao"
@@ -74,10 +74,10 @@ export function FormularioBlank({
             required
             maxLength={120}
             defaultValue={blank?.composicao ?? ""}
-            dica="Ex.: 100% poliester, 50/50"
+            dica="Ex.: 100% poliéster, 50/50"
           />
           <Campo
-            rotulo="Poliester (%)"
+            rotulo="Poliéster (%)"
             nome="percentualPoliester"
             type="number"
             min="0"
@@ -112,7 +112,7 @@ export function FormularioBlank({
             dica='Use "Unico" quando nao houver grade'
           />
           <Campo
-            rotulo="Custo da peca (R$)"
+            rotulo="Custo da peça (R$)"
             nome="custoUnit"
             type="number"
             step="0.01"
@@ -135,7 +135,7 @@ export function FormularioBlank({
             defaultValue={String(blank?.qtdEstoque ?? 0)}
           />
           <Campo
-            rotulo="Estoque minimo"
+            rotulo="Estoque mínimo"
             nome="estoqueMinimo"
             type="number"
             min="0"

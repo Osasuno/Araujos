@@ -50,7 +50,7 @@ export function FormularioArte({
 
         <fieldset>
           <legend className="mb-1 text-sm font-medium">
-            Tecnicas compativeis
+            Técnicas compatíveis
           </legend>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 text-sm">
@@ -59,7 +59,7 @@ export function FormularioArte({
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="sublimacao" value="true" />
-              Sublimacao
+              Sublimação
             </label>
           </div>
         </fieldset>
@@ -73,7 +73,7 @@ export function FormularioArte({
           dica="PNG, JPG, WEBP, SVG, PDF ou EPS. Ate 50 MB."
         />
 
-        <Campo rotulo="Observacoes" nome="observacoes" />
+        <Campo rotulo="Observações" nome="observacoes" />
 
         {estado.erro ? <Alerta>{estado.erro}</Alerta> : null}
         {estado.ok ? <Alerta tom="ok">{estado.ok}</Alerta> : null}

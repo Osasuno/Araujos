@@ -26,7 +26,7 @@ function Formulario() {
 
       <div>
         <label htmlFor="email" className="mb-1.5 block text-sm font-medium">
-          Email
+          E-mail
         </label>
         <input
           id="email"
@@ -88,7 +88,7 @@ export default function LoginPage() {
               Araujos
             </h1>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-indigo-200 sm:text-base">
-              DTF e sublimacao sob encomenda, a partir de uma peca.
+              DTF e sublimação sob encomenda, a partir de uma peça.
             </p>
           </div>
 
@@ -115,7 +115,7 @@ export default function LoginPage() {
           <div className="mx-auto w-full max-w-sm">
             <h2 className="text-2xl font-semibold">Entrar</h2>
             <p className="mt-1.5 mb-7 text-sm text-slate-500">
-              Acesso restrito a equipe. O que voce enxerga depende do seu papel.
+              Acesso restrito à equipe. O que você enxerga depende do seu papel.
             </p>
 
             <Suspense fallback={null}>
@@ -123,7 +123,7 @@ export default function LoginPage() {
             </Suspense>
 
             <p className="mt-7 text-xs text-slate-400">
-              Perdeu o acesso? Fale com um dos donos para reativar seu email.
+              Perdeu o acesso? Fale com um dos donos para reativar seu e-mail.
             </p>
           </div>
         </section>

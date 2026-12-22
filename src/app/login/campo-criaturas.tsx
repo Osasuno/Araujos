@@ -11,7 +11,7 @@ import {
  * fixa. Nada e sorteado em runtime: servidor e cliente precisam renderizar
  * exatamente o mesmo arranjo, senao a hidratacao quebra.
  *
- * Cada peca e um <svg> minimo com um <use> apontando para o <symbol>. Com 72
+ * Cada peca e um <svg> mínimo com um <use> apontando para o <symbol>. Com 72
  * instancias, inline repetido colocaria mais de 2000 <polygon> na arvore.
  */
 function Peca({ peca }: { peca: PecaCampo }) {

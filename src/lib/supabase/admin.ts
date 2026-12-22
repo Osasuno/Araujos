@@ -10,7 +10,7 @@ export function criarSupabaseAdmin() {
 
   if (!url || !secret) {
     throw new Error(
-      "NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SECRET_KEY sao obrigatorias.",
+      "NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SECRET_KEY são obrigatorias.",
     );
   }
 

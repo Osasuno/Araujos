@@ -120,8 +120,8 @@ async function prepararItens(
     const blank = blanks.find((b) => b.id === item.blankId);
     const arte = artes.find((a) => a.id === item.arteId);
 
-    if (!blank) return { erro: `Item ${indice + 1}: peca nao encontrada.` };
-    if (!arte) return { erro: `Item ${indice + 1}: arte nao encontrada.` };
+    if (!blank) return { erro: `Item ${indice + 1}: peça não encontrada.` };
+    if (!arte) return { erro: `Item ${indice + 1}: arte não encontrada.` };
 
     const impedimentos = validarTecnicaBlank(item.tecnica, {
       modelo: blank.modelo,
@@ -136,7 +136,7 @@ async function prepararItens(
 
     if (!arte.tecnicasCompativeis.includes(item.tecnica)) {
       return {
-        erro: `Item ${indice + 1}: a arte "${arte.nome}" nao esta marcada como compativel com ${item.tecnica}.`,
+        erro: `Item ${indice + 1}: a arte "${arte.nome}" não esta marcada como compatível com ${item.tecnica}.`,
       };
     }
 
@@ -279,7 +279,7 @@ export async function editarPedido(
     where: { id: d.id },
     select: { itens: { select: { precoUnit: true, quantidade: true } } },
   });
-  if (!pedido) return { erro: "Pedido nao encontrado." };
+  if (!pedido) return { erro: "Pedido não encontrado." };
 
   // Desconto mudou, entao o total precisa ser recomposto a partir dos itens.
   const bruto = pedido.itens.reduce(
@@ -320,13 +320,13 @@ export async function editarItensPedido(
   await exigirPapel("DONO", "MARKETING");
 
   const id = z.uuid().safeParse(formData.get("id"));
-  if (!id.success) return { erro: "Pedido invalido." };
+  if (!id.success) return { erro: "Pedido inválido." };
 
   const desconto = z.coerce
     .number()
     .min(0)
     .safeParse(formData.get("desconto") ?? 0);
-  if (!desconto.success) return { erro: "Desconto invalido." };
+  if (!desconto.success) return { erro: "Desconto inválido." };
 
   const itens = lerItens(formData);
   if (!itens) return { erro: "Adicione ao menos um item valido." };
@@ -338,10 +338,10 @@ export async function editarItensPedido(
       ordens: { select: { id: true, etapa: true } },
     },
   });
-  if (!pedido) return { erro: "Pedido nao encontrado." };
+  if (!pedido) return { erro: "Pedido não encontrado." };
 
   if (pedido.status === "CANCELADO") {
-    return { erro: "Pedido cancelado nao pode ser editado." };
+    return { erro: "Pedido cancelado não pode ser editado." };
   }
 
   const travada = pedido.ordens.find(
@@ -349,7 +349,7 @@ export async function editarItensPedido(
   );
   if (travada) {
     return {
-      erro: `A producao ja passou de "fila" (etapa ${travada.etapa}). Material foi consumido, entao os itens nao podem mais mudar. Cancele e refaca o pedido se precisar.`,
+      erro: `A produção já passou de "fila" (etapa ${travada.etapa}). Material foi consumido, então os itens não podem mais mudar. Cancele e refaca o pedido se precisar.`,
     };
   }
 

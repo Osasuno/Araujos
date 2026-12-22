@@ -11,13 +11,13 @@ import {
 import { Botao, Campo, Painel, Titulo } from "@/components/ui";
 
 const CAMPOS = [
-  { nome: "custoFilmeDtfCm2", rotulo: "Filme DTF (R$/cm2)", dica: "preco do rolo dividido pela area total" },
+  { nome: "custoFilmeDtfCm2", rotulo: "Filme DTF (R$/cm2)", dica: "preço do rolo dividido pela área total" },
   { nome: "custoTintaDtfCm2", rotulo: "Tinta DTF (R$/cm2)" },
   { nome: "custoPoAdesivoCm2", rotulo: "Po adesivo (R$/cm2)" },
-  { nome: "custoPapelSubCm2", rotulo: "Papel sublimatico (R$/cm2)", dica: "preco da resma dividido pela area total" },
+  { nome: "custoPapelSubCm2", rotulo: "Papel sublimatico (R$/cm2)", dica: "preço da resma dividido pela área total" },
   { nome: "custoTintaSubCm2", rotulo: "Tinta sublimatica (R$/cm2)" },
-  { nome: "maoDeObraPorPeca", rotulo: "Mao de obra (R$/peca)", dica: "quanto custa prensar uma peca" },
-  { nome: "margemPadraoPct", rotulo: "Margem padrao (%)", dica: "sobre o custo, usada para sugerir preco" },
+  { nome: "maoDeObraPorPeca", rotulo: "Mão de obra (R$/peça)", dica: "quanto custa prensar uma peça" },
+  { nome: "margemPadraoPct", rotulo: "Margem padrão (%)", dica: "sobre o custo, usada para sugerir preço" },
 ] as const;
 
 const naoNegativo = z.coerce.number().min(0, "Valor nao pode ser negativo.");
@@ -90,7 +90,7 @@ export default async function ConfiguracaoPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <Titulo descricao="Essas taxas alimentam o calculo de custo de cada peca. Atualize quando o fornecedor mudar de preco.">
+      <Titulo descricao="Essas taxas alimentam o cálculo de custo de cada peça. Atualize quando o fornecedor mudar de preço.">
         Custos e precificacao
       </Titulo>
 
@@ -117,7 +117,7 @@ export default async function ConfiguracaoPage() {
         </form>
       </Painel>
 
-      <Painel titulo="Conferencia: estampa A4 (21 x 29,7 cm)">
+      <Painel titulo="Conferência: estampa A4 (21 x 29,7 cm)">
         <div className="grid gap-4 sm:grid-cols-2">
           {[
             { nome: "DTF em camiseta de R$ 18", calc: exemploDtf },
@@ -127,7 +127,7 @@ export default async function ConfiguracaoPage() {
               <p className="font-medium">{nome}</p>
               <dl className="mt-2 space-y-1 text-slate-600">
                 <div className="flex justify-between">
-                  <dt>Peca</dt>
+                  <dt>Peça</dt>
                   <dd className="tabular-nums">{formatarBRL(calc.custoBlank)}</dd>
                 </div>
                 <div className="flex justify-between">
@@ -135,7 +135,7 @@ export default async function ConfiguracaoPage() {
                   <dd className="tabular-nums">{formatarBRL(calc.custoInsumo)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>Mao de obra</dt>
+                  <dt>Mão de obra</dt>
                   <dd className="tabular-nums">{formatarBRL(calc.maoDeObra)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-1 font-medium text-slate-900">

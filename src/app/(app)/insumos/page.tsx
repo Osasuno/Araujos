@@ -37,7 +37,7 @@ export default async function InsumosPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="Filme, papel, tinta e po. O consumo sai da area da estampa de cada pedido.">
+      <Titulo descricao="Filme, papel, tinta e po. O consumo sai da área da estampa de cada pedido.">
         Insumos
       </Titulo>
 

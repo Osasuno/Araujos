@@ -47,7 +47,7 @@ export async function enviarArte(
     return { erro: "Arquivo acima de 50 MB." };
   }
   if (!TIPOS_ACEITOS.includes(arquivo.type)) {
-    return { erro: `Formato nao aceito (${arquivo.type || "desconhecido"}). Use PNG, JPG, WEBP, SVG, PDF ou EPS.` };
+    return { erro: `Formato não aceito (${arquivo.type || "desconhecido"}). Use PNG, JPG, WEBP, SVG, PDF ou EPS.` };
   }
 
   const analise = EsquemaArte.safeParse(Object.fromEntries(formData));
@@ -61,7 +61,7 @@ export async function enviarArte(
     ...(d.sublimacao ? (["SUBLIMACAO"] as const) : []),
   ];
   if (tecnicas.length === 0) {
-    return { erro: "Marque ao menos uma tecnica compativel." };
+    return { erro: "Marque ao menos uma técnica compatível." };
   }
 
   // Nome aleatorio evita colisao e nome de arquivo malicioso do cliente.

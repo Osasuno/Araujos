@@ -77,7 +77,7 @@ export function FormularioInsumo({
             nome="unidade"
             opcoes={UNIDADES}
             defaultValue={insumo?.unidade ?? "cm2"}
-            dica="Como voce controla o saldo"
+            dica="Como você controla o saldo"
           />
           <Campo
             rotulo="Custo por unidade (R$)"
@@ -87,7 +87,7 @@ export function FormularioInsumo({
             min="0"
             required
             defaultValue={insumo ? String(insumo.custoUnit) : ""}
-            dica="Preco do rolo dividido pela area total"
+            dica="Preço do rolo dividido pela área total"
           />
           <Campo
             rotulo="Saldo atual"
@@ -99,7 +99,7 @@ export function FormularioInsumo({
             defaultValue={String(insumo?.saldo ?? 0)}
           />
           <Campo
-            rotulo="Saldo minimo"
+            rotulo="Saldo mínimo"
             nome="saldoMinimo"
             type="number"
             step="0.001"

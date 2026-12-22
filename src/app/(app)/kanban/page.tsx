@@ -122,7 +122,7 @@ export default async function KanbanPage() {
     <div className="space-y-8">
       <section className="space-y-3">
         <div>
-          <h1 className="text-2xl font-semibold">Producao</h1>
+          <h1 className="text-2xl font-semibold">Produção</h1>
           <p className="text-sm text-slate-500">
             Alimentado por pedido. Arraste para mudar a etapa; o status do
             pedido acompanha. Toque em expandir para ver a arte e todos os itens.

@@ -47,64 +47,42 @@ export default async function NovoPedidoPage() {
     );
   }
 
-  const faltaCadastro: string[] = [];
-  if (clientes.length === 0) faltaCadastro.push("cliente");
-  if (artes.length === 0) faltaCadastro.push("arte");
-
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="O custo de cada peca e recalculado no servidor a partir da area da estampa.">
+      <Titulo descricao="Cliente e arte podem ser criados aqui dentro, sem sair da tela. O custo de cada peça é recalculado no servidor a partir da área da estampa.">
         Novo pedido
       </Titulo>
 
-      {faltaCadastro.length > 0 ? (
-        <Alerta tom="aviso">
-          Cadastre ao menos um(a) {faltaCadastro.join(" e uma ")} antes:{" "}
-          {clientes.length === 0 ? (
-            <Link href="/clientes" className="underline">
-              clientes
-            </Link>
-          ) : null}
-          {faltaCadastro.length === 2 ? " e " : null}
-          {artes.length === 0 ? (
-            <Link href="/artes" className="underline">
-              artes
-            </Link>
-          ) : null}
-          .
-        </Alerta>
-      ) : (
-        <FormularioPedido
-          clientes={clientes}
-          artes={artes.map((a) => ({
-            id: a.id,
-            nome: a.nome,
-            status: a.status,
-            tecnicas: a.tecnicasCompativeis,
-            larguraCm: paraNumero(a.larguraCm) || 21,
-            alturaCm: paraNumero(a.alturaCm) || 29.7,
-          }))}
-          blanks={blanks.map((b) => ({
-            id: b.id,
-            modelo: b.modelo,
-            composicao: b.composicao,
-            percentualPoliester: b.percentualPoliester,
-            cor: b.cor,
-            corClara: b.corClara,
-            tamanho: b.tamanho,
-            custoUnit: paraNumero(b.custoUnit),
-          }))}
-          taxas={{
-            custoFilmeDtfCm2: paraNumero(config.custoFilmeDtfCm2),
-            custoPapelSubCm2: paraNumero(config.custoPapelSubCm2),
-            custoTintaDtfCm2: paraNumero(config.custoTintaDtfCm2),
-            custoTintaSubCm2: paraNumero(config.custoTintaSubCm2),
-            custoPoAdesivoCm2: paraNumero(config.custoPoAdesivoCm2),
-            maoDeObraPorPeca: paraNumero(config.maoDeObraPorPeca),
-          }}
-          margemPadrao={paraNumero(config.margemPadraoPct)}
-        />
-      )}
+      <FormularioPedido
+        clientes={clientes}
+        artes={artes.map((a) => ({
+          id: a.id,
+          nome: a.nome,
+          status: a.status,
+          tecnicas: a.tecnicasCompativeis,
+          larguraCm: paraNumero(a.larguraCm) || 21,
+          alturaCm: paraNumero(a.alturaCm) || 29.7,
+        }))}
+        blanks={blanks.map((b) => ({
+          id: b.id,
+          modelo: b.modelo,
+          composicao: b.composicao,
+          percentualPoliester: b.percentualPoliester,
+          cor: b.cor,
+          corClara: b.corClara,
+          tamanho: b.tamanho,
+          custoUnit: paraNumero(b.custoUnit),
+        }))}
+        taxas={{
+          custoFilmeDtfCm2: paraNumero(config.custoFilmeDtfCm2),
+          custoPapelSubCm2: paraNumero(config.custoPapelSubCm2),
+          custoTintaDtfCm2: paraNumero(config.custoTintaDtfCm2),
+          custoTintaSubCm2: paraNumero(config.custoTintaSubCm2),
+          custoPoAdesivoCm2: paraNumero(config.custoPoAdesivoCm2),
+          maoDeObraPorPeca: paraNumero(config.maoDeObraPorPeca),
+        }}
+        margemPadrao={paraNumero(config.margemPadraoPct)}
+      />
     </div>
   );
 }

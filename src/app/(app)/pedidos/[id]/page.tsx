@@ -105,7 +105,7 @@ export default async function PedidoPage({ params }: PageProps<"/pedidos/[id]">)
       {pedido.status === "CANCELADO" ? (
         <div className="space-y-2">
           <Alerta>
-            Pedido cancelado. Fica no historico para relatorio de margem e de
+            Pedido cancelado. Fica no histórico para relatório de margem e de
             canal, mas sumiu do kanban.
           </Alerta>
           <form action={reabrirPedido}>

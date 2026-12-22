@@ -66,7 +66,7 @@ export default async function EditarInsumoPage({
         }}
       />
 
-      <Painel titulo="Ultimos movimentos">
+      <Painel titulo="Últimos movimentos">
         {insumo.movimentos.length === 0 ? (
           <p className="text-sm text-slate-500">
             Nenhum movimento ainda. As entradas de compra aparecem aqui.

@@ -76,7 +76,7 @@ export default async function ArtesPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="So arte APROVADA pode entrar em producao. O pedido fica travado em 'Aguardando arte' ate aprovar.">
+      <Titulo descricao="Só arte APROVADA pode entrar em produção. O pedido fica travado em 'Aguardando arte' ate aprovar.">
         Artes
       </Titulo>
 

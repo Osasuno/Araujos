@@ -99,7 +99,7 @@ export default async function PainelPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Cartao
-          titulo="Em producao"
+          titulo="Em produção"
           valor={String(emProducao)}
           detalhe="pedidos confirmados na oficina"
           href="/kanban"
@@ -112,23 +112,23 @@ export default async function PainelPage() {
           alerta={atrasados > 0}
         />
         <Cartao
-          titulo="Pedidos no mes"
+          titulo="Pedidos no mês"
           valor={String(pedidosMes.length)}
           href="/pedidos"
         />
         <Cartao
-          titulo="Faturamento do mes"
+          titulo="Faturamento do mês"
           valor={formatarBRL(faturamento)}
           detalhe={`custo ${formatarBRL(custo)}`}
         />
         <Cartao
-          titulo="Margem do mes"
+          titulo="Margem do mês"
           valor={faturamento > 0 ? `${margem.toFixed(1)}%` : "--"}
           detalhe="sobre o custo de producao"
           alerta={faturamento > 0 && margem < 50}
         />
         <Cartao
-          titulo="Reposicao"
+          titulo="Reposição"
           valor={String(nInsumos + nBlanks)}
           detalhe={`${nInsumos} insumos e ${nBlanks} pecas no minimo`}
           href={nInsumos >= nBlanks ? "/insumos" : "/blanks"}

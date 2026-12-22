@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { exigirLogin, exigirPapel } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { linkMapa, linkWhatsApp } from "@/lib/kanban";
 import { Alerta, Botao, Painel, Titulo, Vazio } from "@/components/ui";
 
 const ROTULO_TIPO: Record<string, string> = {
@@ -57,7 +58,7 @@ async function concluirEntrega(formData: FormData) {
     usuario.papel === "ENTREGADOR" &&
     entrega.entregadorId !== usuario.id
   ) {
-    throw new Error("Essa entrega esta atribuida a outra pessoa.");
+    throw new Error("Essa entrega está atribuída a outra pessoa.");
   }
 
   await prisma.$transaction([
@@ -110,7 +111,17 @@ export default async function EntregasPage() {
         pedido: {
           select: {
             numero: true,
-            cliente: { select: { nome: true, telefone: true, cidade: true } },
+            cliente: {
+              select: {
+                nome: true,
+                telefone: true,
+                logradouro: true,
+                numero: true,
+                bairro: true,
+                cidade: true,
+                uf: true,
+              },
+            },
           },
         },
         entregador: { select: { nome: true } },
@@ -165,7 +176,7 @@ export default async function EntregasPage() {
                   aria-label={`Entregador do pedido ${p.numero}`}
                   className="rounded border border-slate-300 px-2 py-1 text-sm"
                 >
-                  <option value="">Sem responsavel</option>
+                  <option value="">Sem responsável</option>
                   {entregadores.map((e) => (
                     <option key={e.id} value={e.id}>
                       {e.nome}
@@ -209,14 +220,53 @@ export default async function EntregasPage() {
                     {e.logradouro ? ` · ${e.logradouro}` : ""}
                     {e.entregador ? ` · ${e.entregador.nome}` : ""}
                   </p>
-                  {e.pedido.cliente.telefone ? (
-                    <a
-                      href={`tel:${e.pedido.cliente.telefone}`}
-                      className="text-xs text-marca-700 underline"
-                    >
-                      {e.pedido.cliente.telefone}
-                    </a>
-                  ) : null}
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    {e.pedido.cliente.telefone ? (
+                      <a
+                        href={`tel:${e.pedido.cliente.telefone}`}
+                        className="text-marca-700 underline"
+                      >
+                        ligar
+                      </a>
+                    ) : null}
+                    {linkWhatsApp(e.pedido.cliente.telefone) ? (
+                      <a
+                        href={linkWhatsApp(e.pedido.cliente.telefone)!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-emerald-700 underline"
+                      >
+                        WhatsApp
+                      </a>
+                    ) : null}
+                    {/* O entregador precisa de rota, nao de endereco escrito. */}
+                    {linkMapa([
+                      e.logradouro,
+                      e.pedido.cliente.logradouro,
+                      e.pedido.cliente.numero,
+                      e.pedido.cliente.bairro,
+                      e.pedido.cliente.cidade,
+                      e.pedido.cliente.uf,
+                    ]) ? (
+                      <a
+                        href={
+                          linkMapa([
+                            e.logradouro,
+                            e.pedido.cliente.logradouro,
+                            e.pedido.cliente.numero,
+                            e.pedido.cliente.bairro,
+                            e.pedido.cliente.cidade,
+                            e.pedido.cliente.uf,
+                          ])!
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-marca-700 underline"
+                      >
+                        abrir rota no mapa
+                      </a>
+                    ) : null}
+                  </div>
                 </div>
                 <form action={concluirEntrega}>
                   <input type="hidden" name="id" value={e.id} />
@@ -230,7 +280,7 @@ export default async function EntregasPage() {
 
       {ehEntregador ? (
         <Alerta tom="aviso">
-          Confirme a entrega so depois de receber o pedido do cliente.
+          Confirme a entrega só depois de receber o pedido do cliente.
         </Alerta>
       ) : null}
     </div>

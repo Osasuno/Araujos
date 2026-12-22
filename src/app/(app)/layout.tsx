@@ -7,11 +7,11 @@ import { sair } from "../login/actions";
 /** Cada item declara quem enxerga. Entregador so ve a propria rota. */
 const MENU: (ItemNav & { papeis: Papel[] })[] = [
   { href: "/", rotulo: "Painel", papeis: ["DONO", "ESTAMPADOR", "MARKETING"] },
-  { href: "/kanban", rotulo: "Producao", papeis: ["DONO", "ESTAMPADOR", "MARKETING"] },
+  { href: "/kanban", rotulo: "Produção", papeis: ["DONO", "ESTAMPADOR", "MARKETING"] },
   { href: "/pedidos", rotulo: "Pedidos", papeis: ["DONO", "ESTAMPADOR", "MARKETING"] },
   { href: "/clientes", rotulo: "Clientes", papeis: ["DONO", "MARKETING"] },
   { href: "/artes", rotulo: "Artes", papeis: ["DONO", "MARKETING", "ESTAMPADOR"] },
-  { href: "/blanks", rotulo: "Pecas", papeis: ["DONO", "ESTAMPADOR"] },
+  { href: "/blanks", rotulo: "Peças", papeis: ["DONO", "ESTAMPADOR"] },
   { href: "/insumos", rotulo: "Insumos", papeis: ["DONO", "ESTAMPADOR"] },
   { href: "/entregas", rotulo: "Entregas", papeis: ["DONO", "ENTREGADOR", "MARKETING"] },
   { href: "/configuracao", rotulo: "Custos", papeis: ["DONO"] },

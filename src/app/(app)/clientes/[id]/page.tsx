@@ -76,7 +76,7 @@ export default async function EditarClientePage({
       />
 
       {cliente.pedidos.length > 0 ? (
-        <Painel titulo="Ultimos pedidos">
+        <Painel titulo="Últimos pedidos">
           <Tabela colunas={["#", "Data", "Status", "Valor"]}>
             {cliente.pedidos.map((p) => (
               <tr key={p.id} className="hover:bg-slate-50">

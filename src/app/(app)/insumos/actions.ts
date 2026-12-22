@@ -57,7 +57,7 @@ export async function criarInsumo(
     select: { id: true },
   });
   if (existente) {
-    return { erro: `Ja existe um insumo chamado "${d.nome}".` };
+    return { erro: `Já existe um insumo chamado "${d.nome}".` };
   }
 
   await prisma.insumo.create({ data: dadosDe(d) });
@@ -85,7 +85,7 @@ export async function editarInsumo(
     select: { id: true },
   });
   if (colidindo) {
-    return { erro: `Ja existe outro insumo chamado "${resto.nome}".` };
+    return { erro: `Já existe outro insumo chamado "${resto.nome}".` };
   }
 
   await prisma.insumo.update({

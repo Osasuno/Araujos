@@ -90,12 +90,12 @@ export function EditorDados({ pedido }: { pedido: DadosPedido }) {
             opcoes={[
               { valor: "", rotulo: "Sem nota" },
               { valor: "NFE", rotulo: "NF-e (mercadoria)" },
-              { valor: "NFSE", rotulo: "NFS-e (servico)" },
+              { valor: "NFSE", rotulo: "NFS-e (serviço)" },
             ]}
             defaultValue={pedido.tipoNota ?? ""}
           />
           <Campo
-            rotulo="Numero da nota"
+            rotulo="Número da nota"
             nome="nfNumero"
             maxLength={40}
             defaultValue={pedido.nfNumero ?? ""}
@@ -105,10 +105,10 @@ export function EditorDados({ pedido }: { pedido: DadosPedido }) {
             nome="nfUrl"
             type="url"
             defaultValue={pedido.nfUrl ?? ""}
-            dica="Emitida fora do sistema, so o link fica aqui"
+            dica="Emitida fora do sistema, só o link fica aqui"
           />
           <Campo
-            rotulo="Observacoes"
+            rotulo="Observações"
             nome="observacoes"
             maxLength={500}
             defaultValue={pedido.observacoes ?? ""}
@@ -185,7 +185,7 @@ export function EditorItens({
       {estado.erro ? <Alerta>{estado.erro}</Alerta> : null}
       {estado.ok ? <Alerta tom="ok">{estado.ok}</Alerta> : null}
       {semPreco ? (
-        <Alerta tom="aviso">Defina o preco unitario de todos os itens.</Alerta>
+        <Alerta tom="aviso">Defina o preço unitario de todos os itens.</Alerta>
       ) : null}
 
       <Botao type="submit" disabled={pendente || temImpedimento || semPreco}>

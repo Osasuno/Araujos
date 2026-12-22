@@ -51,7 +51,7 @@ export default async function ClientesPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
-      <Titulo descricao="Quem compra, por qual canal chegou e quanto ja pediu.">
+      <Titulo descricao="Quem compra, por qual canal chegou e quanto já pediu.">
         Clientes
       </Titulo>
 

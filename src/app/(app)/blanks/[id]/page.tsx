@@ -26,12 +26,12 @@ export default async function EditarBlankPage({
           href="/blanks"
           className="text-sm text-marca-700 hover:underline"
         >
-          ← Pecas
+          ← Peças
         </Link>
       </div>
 
       <Titulo descricao={`${blank.modelo} · ${blank.cor} · ${blank.tamanho}`}>
-        Editar peca
+        Editar peça
       </Titulo>
 
       {blank._count.itens > 0 ? (

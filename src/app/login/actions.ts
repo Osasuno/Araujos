@@ -27,7 +27,7 @@ export async function entrar(
   });
 
   if (!cadastrado?.ativo) {
-    return { erro: "Email sem acesso liberado. Fale com um dos donos." };
+    return { erro: "E-mail sem acesso liberado. Fale com um dos donos." };
   }
 
   const supabase = await criarSupabaseServer();
@@ -37,7 +37,7 @@ export async function entrar(
   });
 
   if (error) {
-    return { erro: "Email ou senha invalidos." };
+    return { erro: "E-mail ou senha inválidos." };
   }
 
   // redirect lanca uma excecao de controle: precisa ficar fora do try/catch

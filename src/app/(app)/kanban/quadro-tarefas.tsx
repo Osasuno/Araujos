@@ -203,7 +203,7 @@ function FormularioCard({
   );
 
   const opcoesPessoa = [
-    { valor: "", rotulo: "Sem responsavel" },
+    { valor: "", rotulo: "Sem responsável" },
     ...pessoas.map((p) => ({ valor: p.id, rotulo: p.nome })),
   ];
 
@@ -233,7 +233,7 @@ function FormularioCard({
           defaultValue={card?.titulo ?? ""}
         />
         <Campo
-          rotulo="Descricao"
+          rotulo="Descrição"
           nome="descricao"
           maxLength={1000}
           defaultValue={card?.descricao ?? ""}
@@ -247,7 +247,7 @@ function FormularioCard({
             defaultValue={card?.prioridade ?? "MEDIA"}
           />
           <Selecao
-            rotulo="Responsavel"
+            rotulo="Responsável"
             nome="responsavelId"
             opcoes={opcoesPessoa}
             defaultValue={card?.responsavelId ?? ""}
@@ -350,7 +350,7 @@ export function QuadroTarefas({
         <div>
           <h2 className="text-xl font-semibold">Quadro da equipe</h2>
           <p className="text-sm text-slate-500">
-            Seus cards. Nao tem ligacao com pedido: serve para ideia, compra,
+            Seus cards. Não tem ligacao com pedido: serve para ideia, compra,
             conserto, combinado com fornecedor.
           </p>
         </div>
@@ -362,7 +362,7 @@ export function QuadroTarefas({
               checked={soMeus}
               onChange={(e) => setSoMeus(e.target.checked)}
             />
-            So meus
+            Só meus
           </label>
           <Botao
             type="button"

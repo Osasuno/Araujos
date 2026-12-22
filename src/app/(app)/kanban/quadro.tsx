@@ -16,7 +16,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import type { EtapaProducao, Tecnica } from "@/generated/prisma/enums";
-import { COLUNAS } from "@/lib/kanban";
+import { COLUNAS, linkWhatsApp, proximaEtapa } from "@/lib/kanban";
 import { MiniaturaArte } from "@/components/miniatura-arte";
 import { moverCard } from "./actions";
 import { cancelarPedido } from "../pedidos/actions";
@@ -108,11 +108,17 @@ function Card({
   card,
   arrastavel = true,
   aoExpandir,
+  aoAvancar,
 }: {
   card: CardOP;
   arrastavel?: boolean;
   aoExpandir?: () => void;
+  aoAvancar?: () => void;
 }) {
+  const proxima = proximaEtapa(card.etapa);
+  const rotuloProxima = proxima
+    ? COLUNAS.find((c) => c.etapa === proxima)?.rotulo
+    : null;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: card.id,
     disabled: !arrastavel,
@@ -146,6 +152,22 @@ function Card({
               className="rounded px-1 text-xs text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             >
               expandir
+            </button>
+          ) : null}
+          {/*
+            Um toque em vez de um arraste. Arrastar entre sete colunas com
+            rolagem horizontal e ruim no celular, que e onde o estampador usa.
+          */}
+          {aoAvancar && proxima ? (
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={aoAvancar}
+              title={`Avançar para ${rotuloProxima}`}
+              aria-label={`Avançar pedido ${card.numero} para ${rotuloProxima}`}
+              className="rounded bg-marca-50 px-1.5 text-sm leading-5 font-semibold text-marca-700 hover:bg-marca-100"
+            >
+              →
             </button>
           ) : null}
         </div>
@@ -248,6 +270,19 @@ function PainelDetalhe({
                   >
                     {card.telefone}
                   </a>
+                  {linkWhatsApp(card.telefone) ? (
+                    <>
+                      {" · "}
+                      <a
+                        href={linkWhatsApp(card.telefone)!}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-emerald-700 underline"
+                      >
+                        WhatsApp
+                      </a>
+                    </>
+                  ) : null}
                 </>
               ) : null}
             </p>
@@ -298,7 +333,7 @@ function PainelDetalhe({
                   </span>
                   {item.arteStatus !== "APROVADA" ? (
                     <Etiqueta tom="bg-amber-100 text-amber-800">
-                      arte nao aprovada
+                      arte não aprovada
                     </Etiqueta>
                   ) : null}
                 </div>
@@ -352,7 +387,7 @@ function PainelDetalhe({
                 onClick={() => setConfirmando(false)}
                 className="rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100"
               >
-                Nao
+                Não
               </button>
             </form>
           ) : (
@@ -367,7 +402,7 @@ function PainelDetalhe({
         </div>
 
         <p className="mt-3 text-xs text-slate-400">
-          Cancelar tira o card do quadro e mantem o pedido no historico. Da para
+          Cancelar tira o card do quadro e mantem o pedido no histórico. Da para
           reabrir na tela do pedido.
         </p>
       </div>
@@ -381,12 +416,14 @@ function Coluna({
   dica,
   cards,
   aoExpandir,
+  aoAvancar,
 }: {
   etapa: EtapaProducao;
   rotulo: string;
   dica: string;
   cards: CardOP[];
   aoExpandir: (card: CardOP) => void;
+  aoAvancar: (card: CardOP) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: etapa });
 
@@ -409,7 +446,12 @@ function Coluna({
         }`}
       >
         {cards.map((c) => (
-          <Card key={c.id} card={c} aoExpandir={() => aoExpandir(c)} />
+          <Card
+            key={c.id}
+            card={c}
+            aoExpandir={() => aoExpandir(c)}
+            aoAvancar={() => aoAvancar(c)}
+          />
         ))}
         {cards.length === 0 ? (
           <p className="px-1 py-4 text-center text-xs text-slate-400">vazio</p>
@@ -440,6 +482,25 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
       activationConstraint: { delay: 200, tolerance: 8 },
     }),
   );
+
+  function mover(card: CardOP, etapaDestino: EtapaProducao) {
+    const posicao = otimista.filter((c) => c.etapa === etapaDestino).length;
+    iniciarTransicao(async () => {
+      aplicarOtimista({ id: card.id, etapa: etapaDestino });
+      setErro(null);
+      try {
+        await moverCard({ ordemId: card.id, etapa: etapaDestino, posicao });
+      } catch {
+        // o revalidate nao veio: o estado otimista reverte sozinho
+        setErro("Não foi possível mover o card. Tente de novo.");
+      }
+    });
+  }
+
+  function avancar(card: CardOP) {
+    const proxima = proximaEtapa(card.etapa);
+    if (proxima) mover(card, proxima);
+  }
 
   function aoIniciar(evento: DragStartEvent) {
     setArrastando(otimista.find((c) => c.id === evento.active.id) ?? null);
@@ -502,14 +563,14 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
       <div className="flex flex-wrap items-center gap-2 pb-3">
         <div className="relative w-full sm:max-w-xs">
           <label htmlFor="filtro-producao" className="sr-only">
-            Filtrar cards da producao
+            Filtrar cards da produção
           </label>
           <input
             id="filtro-producao"
             type="search"
             value={filtro}
             onChange={(e) => setFiltro(e.target.value)}
-            placeholder="Numero, cliente, arte ou peca"
+            placeholder="Número, cliente, arte ou peça"
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-marca-500 focus:ring-2 focus:ring-marca-100"
           />
         </div>
@@ -535,6 +596,7 @@ export function Quadro({ cards }: { cards: CardOP[] }) {
               dica={col.dica}
               cards={visiveis.filter((c) => c.etapa === col.etapa)}
               aoExpandir={setDetalhe}
+              aoAvancar={avancar}
             />
           ))}
         </div>

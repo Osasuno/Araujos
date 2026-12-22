@@ -112,7 +112,7 @@ export async function editarBlank(
 
   if (colidindo && colidindo.id !== id) {
     return {
-      erro: `Ja existe outra peca "${resto.modelo} / ${resto.cor} / ${resto.tamanho}".`,
+      erro: `Já existe outra peça "${resto.modelo} / ${resto.cor} / ${resto.tamanho}".`,
     };
   }
 
@@ -121,7 +121,7 @@ export async function editarBlank(
   revalidatePath("/blanks");
   revalidatePath(`/blanks/${id}`);
   revalidatePath("/pedidos/novo");
-  return { ok: "Peca atualizada." };
+  return { ok: "Peça atualizada." };
 }
 
 /**

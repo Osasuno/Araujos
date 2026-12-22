@@ -84,7 +84,7 @@ export async function criarCliente(
       select: { nome: true },
     });
     if (jaExiste) {
-      return { erro: `Ja existe cliente com esse documento: ${jaExiste.nome}.` };
+      return { erro: `Já existe cliente com esse documento: ${jaExiste.nome}.` };
     }
   }
 
@@ -115,7 +115,7 @@ export async function editarCliente(
       select: { nome: true },
     });
     if (colidindo) {
-      return { erro: `Esse documento ja pertence a ${colidindo.nome}.` };
+      return { erro: `Esse documento já pertence a ${colidindo.nome}.` };
     }
   }
 

@@ -28,12 +28,16 @@ export function Busca({
 
   const valorUrl = searchParams.get(parametro) ?? "";
   const [valor, setValor] = useState(valorUrl);
+  const [urlAnterior, setUrlAnterior] = useState(valorUrl);
   const primeiraRenderizacao = useRef(true);
 
-  // Mantem o campo em dia quando a URL muda por fora (voltar, limpar filtro).
-  useEffect(() => {
+  // Quando a URL muda por fora (voltar, "limpar filtros"), o campo precisa
+  // acompanhar. Ajustar durante a renderizacao e o padrao do React para isso:
+  // um useEffect com setState dispararia uma renderizacao em cascata.
+  if (valorUrl !== urlAnterior) {
+    setUrlAnterior(valorUrl);
     setValor(valorUrl);
-  }, [valorUrl]);
+  }
 
   useEffect(() => {
     if (primeiraRenderizacao.current) {

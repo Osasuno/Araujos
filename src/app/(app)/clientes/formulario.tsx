@@ -71,15 +71,15 @@ export function FormularioCliente({
             rotulo="Pessoa"
             nome="tipo"
             opcoes={[
-              { valor: "PF", rotulo: "Fisica" },
-              { valor: "PJ", rotulo: "Juridica" },
+              { valor: "PF", rotulo: "Física" },
+              { valor: "PJ", rotulo: "Jurídica" },
             ]}
             defaultValue={cliente?.tipo ?? "PF"}
           />
           <Campo
             rotulo="CPF / CNPJ"
             nome="documento"
-            dica="Opcional. So numeros."
+            dica="Opcional. Só numeros."
             inputMode="numeric"
             defaultValue={cliente?.documento ?? ""}
           />
@@ -90,7 +90,7 @@ export function FormularioCliente({
             defaultValue={cliente?.telefone ?? ""}
           />
           <Campo
-            rotulo="Email"
+            rotulo="E-mail"
             nome="email"
             type="email"
             defaultValue={cliente?.email ?? ""}
@@ -105,7 +105,7 @@ export function FormularioCliente({
 
         <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <legend className="mb-1 text-sm font-medium">
-            Endereco de entrega
+            Endereço de entrega
           </legend>
           <Campo
             rotulo="CEP"
@@ -121,7 +121,7 @@ export function FormularioCliente({
             defaultValue={cliente?.logradouro ?? ""}
           />
           <Campo
-            rotulo="Numero"
+            rotulo="Número"
             nome="numero"
             maxLength={20}
             defaultValue={cliente?.numero ?? ""}
@@ -156,7 +156,7 @@ export function FormularioCliente({
         </fieldset>
 
         <Campo
-          rotulo="Observacoes"
+          rotulo="Observações"
           nome="observacoes"
           maxLength={500}
           defaultValue={cliente?.observacoes ?? ""}

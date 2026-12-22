@@ -211,7 +211,7 @@ export function ListaItens({
               />
 
               <Selecao
-                rotulo="Peca"
+                rotulo="Peça"
                 nome={`blank-${linha.chave}`}
                 value={linha.blankId}
                 onChange={(e) => atualizar(linha.chave, { blankId: e.target.value })}
@@ -219,7 +219,7 @@ export function ListaItens({
               />
 
               <Selecao
-                rotulo="Tecnica"
+                rotulo="Técnica"
                 nome={`tecnica-${linha.chave}`}
                 value={linha.tecnica}
                 onChange={(e) =>
@@ -227,12 +227,12 @@ export function ListaItens({
                 }
                 opcoes={[
                   { valor: "DTF", rotulo: "DTF" },
-                  { valor: "SUBLIMACAO", rotulo: "Sublimacao" },
+                  { valor: "SUBLIMACAO", rotulo: "Sublimação" },
                 ]}
               />
 
               <Selecao
-                rotulo="Posicao"
+                rotulo="Posição"
                 nome={`posicao-${linha.chave}`}
                 value={linha.posicao}
                 onChange={(e) => atualizar(linha.chave, { posicao: e.target.value })}
@@ -278,7 +278,7 @@ export function ListaItens({
                 }
               />
               <Campo
-                rotulo="Preco unitario (R$)"
+                rotulo="Preço unitario (R$)"
                 nome={`preco-${linha.chave}`}
                 type="number"
                 step="0.01"
@@ -392,7 +392,7 @@ export function ResumoTotais({
           </div>
         ) : null}
         <div className="flex justify-between text-slate-600">
-          <dt>Custo de producao</dt>
+          <dt>Custo de produção</dt>
           <dd className="tabular-nums">{formatarBRL(custo)}</dd>
         </div>
         <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-semibold">

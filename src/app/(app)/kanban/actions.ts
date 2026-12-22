@@ -37,7 +37,7 @@ export async function moverCard(entrada: {
     select: { iniciadaEm: true, pedidoId: true },
   });
 
-  if (!ordem) throw new Error("Ordem de producao nao encontrada.");
+  if (!ordem) throw new Error("Ordem de produção não encontrada.");
 
   const entrouNaMaquina = dados.etapa === "IMPRESSAO";
   const finalizou = dados.etapa === "ENTREGUE";
