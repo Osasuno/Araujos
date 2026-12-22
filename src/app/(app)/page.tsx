@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import { exigirLogin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatarBRL, margemEfetivaPct, paraNumero } from "@/lib/dominio";
@@ -35,6 +36,11 @@ function Cartao({
 
 export default async function PainelPage() {
   const usuario = await exigirLogin();
+
+  // Cache Components reusa HTML prerenderizado, entao ler a hora direto geraria
+  // um painel com data congelada no build. `io()` marca o que vem depois como
+  // valor de request: o mes e o "hoje" passam a ser os de quem abriu a tela.
+  await io();
 
   const inicioMes = new Date();
   inicioMes.setDate(1);

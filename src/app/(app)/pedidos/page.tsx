@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { io } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { exigirLogin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -44,6 +45,9 @@ export default async function PedidosPage({
   const status = filtroDe(params.status, STATUS);
   const filtro = typeof params.filtro === "string" ? params.filtro : null;
   const novo = typeof params.novo === "string" ? params.novo : null;
+
+  // Sem io(), "atrasado" seria calculado contra a data do build.
+  await io();
 
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
